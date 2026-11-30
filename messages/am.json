@@ -13,7 +13,9 @@
     "specifications": "ዝርዝር መግለጫ",
     "contact": "ያግኙን",
     "blog": "ዜና",
-    "social": "ፊድ"
+    "social": "ፊድ",
+    "whereToBuy": "Where to buy",
+    "partners": "For partners"
   },
   "theme": {
     "toLight": "ወደ ብርሃን ሁነታ ቀይር",
@@ -27,7 +29,9 @@
     "openMap": "ካርታ ክፈት",
     "back": "ተመለስ",
     "backHome": "ወደ መነሻ ተመለስ",
-    "backSolutions": "ወደ መፍትሄዎች ተመለስ"
+    "backSolutions": "ወደ መፍትሄዎች ተመለስ",
+    "whereToBuy": "Where to buy",
+    "becomePartner": "Become a partner"
   },
   "hero": {
     "eyebrow": "አዲስ አበባ · ከ2007 ጀምሮ",
@@ -84,7 +88,64 @@
     "project_cbo_body": "የቪዲዮ ክትትል እና የመግቢያ ቁጥጥር ስርዓቶች አቅርበን አዋህደናል።",
     "project_uae-embassy": "የተባበሩት አረብ ኤምሬትስ ኤምባሲ",
     "project_uae-embassy_body": "የባዮሜትሪክ የሰዓት ክትትል ስርዓት አቅርበን ተግባራዊ አድርገናል።",
-    "foundedLabel": "ተመሠረተ"
+    "foundedLabel": "ተመሠረተ",
+    "valuesBody": "",
+    "standTitle": "We stand against threats",
+    "standLead": "Protecting Ethiopian homes, embassies, banks, and critical infrastructure with systems that stay quiet until the moment they must not.",
+    "stat_years": "Years of experience",
+    "stat_projects": "Projects delivered",
+    "stat_customers": "Customers protected",
+    "stat_partners": "Brand partners",
+    "stat_brands": "Core product lines",
+    "stat_hq": "HQ in Addis Ababa",
+    "awardsTitle": "Recognition",
+    "awardsLead": "Milestones earned through projects that demand precision — not press releases.",
+    "awards": {
+      "0": {
+        "year": "Ongoing",
+        "title": "Trusted by embassies",
+        "body": "Biometric and detection systems for diplomatic missions including UAE Embassy."
+      },
+      "1": {
+        "year": "National",
+        "title": "Presidential office works",
+        "body": "Walk-through metal detection supplied and integrated for the Office of the President of the FDRE."
+      },
+      "2": {
+        "year": "Aviation",
+        "title": "Ethiopian Airlines Cargo",
+        "body": "Video surveillance design and integration for a critical national cargo terminal."
+      },
+      "3": {
+        "year": "Public health",
+        "title": "CDC / US Embassy site",
+        "body": "Surveillance and X-ray luggage scanning at the CDC office at EHNRI."
+      }
+    },
+    "originsTitle": "Company origins",
+    "originsLead": "iSense Technologies grew out of Ellis Trading House PLC — built in Addis Ababa to bring world-class electronic security into Ethiopian projects.",
+    "origins": {
+      "0": {
+        "year": "2007",
+        "title": "Founded in Addis Ababa",
+        "body": "Ellis Trading House PLC establishes iSense Technologies to distribute and support IP security systems across Ethiopia."
+      },
+      "1": {
+        "year": "2010s",
+        "title": "Full-stack security desk",
+        "body": "Expanded from CCTV into access control, intrusion, fire, and detection — with local configuration and commissioning."
+      },
+      "2": {
+        "year": "Flagship brands",
+        "title": "Global manufacturers, local craft",
+        "body": "Partnerships with Ajax, Suprema, CEIA, Sunell, and Unif1ed brought European and Asian engineering into Ethiopian installs."
+      },
+      "3": {
+        "year": "Today",
+        "title": "Design to lasting support",
+        "body": "Site survey, coverage planning, integration, and aftercare from Churchill Avenue — for homes, campuses, and critical facilities."
+      }
+    }
   },
   "pillars": {
     "solutions": "መፍትሄዎች",
@@ -371,5 +432,111 @@
     "blogLead": "ስለ ወረራ፣ መዳረሻ እና የሰራተኛ ስርዓቶች ተግባራዊ ማጠቃለያዎች።",
     "blogAll": "ሁሉም ማጠቃለያዎች",
     "designCoverage": "ሽፋንዎን ይንደፉ"
+  },
+  "catalog": {
+    "brandsLead": "Ajax Systems (ዋና)፣ Suprema፣ CEIA፣ Sunell እና Unif1ed HRM — እውነተኛ መሣሪያዎች ከአቅም አሞሌዎች ጋር።",
+    "search": "ምርቶችን ፈልግ…",
+    "allCategories": "ሁሉም ምድቦች",
+    "categories": "ምድቦች",
+    "compare": "አወዳድር",
+    "clear": "አጽዳ",
+    "addCompare": "አወዳድር",
+    "flagship": "ዋና",
+    "capabilityBars": "የአቅም አሞሌዎች",
+    "compatibility": "ከሃብ ተኳሃኝነት",
+    "requestQuote": "ዋጋ ጠይቅ",
+    "suppliedBy": "በኢትዮጵያ በ iSense Technologies — ዳሰሳ፣ ጭነት እና ድጋፍ።",
+    "officialSpecs": "የአምራች ምርት ገጽ"
+  },
+  "whereToBuy": {
+    "banner": "Authorized iSense partners and our Addis Ababa desk for official sales, installation, and warranty support.",
+    "becomePartner": "Become a partner",
+    "title": "Where to buy",
+    "lead": "Specify who you are to find the right official channel for Ajax and our partner brands in Ethiopia.",
+    "whoTitle": "Who are you?",
+    "endUserTitle": "End user",
+    "endUserBody": "A property owner, facility manager, or individual protecting a home, office, or municipal site.",
+    "proTitle": "Security professional",
+    "proBody": "An installer, integrator, reseller, automation technician, or monitoring company responsible for deployment and maintenance.",
+    "viewOptions": "View options",
+    "back": "Back",
+    "authorized": "Authorized partner",
+    "showContact": "Show contact",
+    "hideContact": "Hide contact",
+    "requestCall": "Request a call",
+    "requestSent": "Request received. Our desk will call you during business hours.",
+    "callLead": "Leave your details and we will connect you with this partner desk.",
+    "callName": "Your name",
+    "callPhone": "Phone",
+    "callSubmit": "Send request",
+    "services": "Services",
+    "empty": "No partners match this profile yet. Contact our head office."
+  },
+  "partnersPage": {
+    "kicker": "For partners",
+    "title": "Embrace an opportunity to scale your business",
+    "lead": "Partner with iSense Technologies and grow with Ajax, Suprema, CEIA, Sunell, and Unif1ed across Ethiopia.",
+    "cta": "Become a partner",
+    "existing": "Already a partner?",
+    "nav": {
+      "overview": "For new partners",
+      "benefits": "Why partner",
+      "academy": "Training",
+      "tools": "Sales tools",
+      "support": "Support",
+      "apply": "Become a partner"
+    },
+    "overviewTitle": "Join the iSense partner network",
+    "overviewBody": "Whether you distribute, resell, install, or monitor — we share product training, project design support, and a clear path to authorized status in Ethiopia.",
+    "benefits": {
+      "0": {
+        "title": "Authorized portfolio",
+        "body": "Access flagship intrusion, video, access, detection, and workforce lines with local warranty coverage."
+      },
+      "1": {
+        "title": "Project design desk",
+        "body": "Coverage planning, bill-of-materials help, and pre-sales engineering for large sites."
+      },
+      "2": {
+        "title": "Marketing presence",
+        "body": "Get listed on Where to buy, co-brand opportunities, and ready-to-use product assets."
+      },
+      "3": {
+        "title": "Recurring relationships",
+        "body": "Commissioning support and aftercare that keep end users with your firm long after install day."
+      }
+    },
+    "academyTitle": "Training for PRO teams",
+    "academyBody": "Hands-on sessions for installers and sales engineers — Ajax jeweller ecosystems, Suprema biometrics, CEIA detection, and Sunell video — run from Addis Ababa.",
+    "toolsTitle": "Marketing support and tools",
+    "tools": {
+      "0": {
+        "title": "Where to buy listing",
+        "body": "A dedicated partner profile so end users and PROs can find Show contact and Request a call options."
+      },
+      "1": {
+        "title": "Product assets",
+        "body": "Packshots, capability bars, and brand-safe collateral aligned with manufacturer guidelines."
+      },
+      "2": {
+        "title": "Coverage planner",
+        "body": "Use our on-site planner to scope camera layouts and convert surveys into proposals faster."
+      },
+      "3": {
+        "title": "Brand guidance",
+        "body": "Clear rules for co-branded materials when representing Ajax and partner lines through iSense."
+      }
+    },
+    "supportTitle": "Support when projects get hard",
+    "supportBody": "Local phone and email desk during business hours, WhatsApp escalation, and warranty coordination through Ellis Trading House PLC.",
+    "applyTitle": "Start a new story with iSense",
+    "applyLead": "Tell us who you are. We review applications and reply with next steps for authorization.",
+    "applyName": "Full name",
+    "applyCompany": "Company",
+    "applyEmail": "Email",
+    "applyPhone": "Phone",
+    "applyRole": "Partner type",
+    "applySubmit": "Submit application",
+    "applySent": "Application received. We will contact you shortly."
   }
 }

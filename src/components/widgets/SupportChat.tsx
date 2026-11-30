@@ -52,7 +52,7 @@ const copy = {
       solutions:
         "We design and commission security for homes, offices, factories, and campuses — survey, camera mix, access, and alerts from one Addis Ababa team.",
       products:
-        "IP CCTV (dome, bullet, PTZ, NVR), access control, attendance, intrusion, metal detection, fire alarms, and our Unif1ed HRM workforce platform.",
+        "Ajax Systems (hubs, detectors, cameras, fire), Suprema access & attendance, CEIA metal detection, Sunell IP video, and Unif1ed HRM — browse the product catalog by brand.",
       coverage:
         "Use the coverage planner to place cameras on a floor plan, check field of view, and send a layout to our team.",
       contacts: `Call ${siteConfig.phoneDisplay}, email ${siteConfig.email}, or visit ${siteConfig.address}. Hours: ${siteConfig.hours.weekdays}; ${siteConfig.hours.saturday}.`,
@@ -169,6 +169,7 @@ const FAQ_META: Record<
 const FAQ_ORDER: FaqId[] = ["solutions", "products", "coverage", "contacts"];
 
 const CHAT_STATE_KEY = "isense-support-chat";
+const CHAT_DISMISS_KEY = "isense-chat-dismissed";
 
 export function SupportChat({ whatsappUrl }: { whatsappUrl?: string }) {
   const siteLocale = useLocale() as AppLocale;
@@ -205,6 +206,31 @@ export function SupportChat({ whatsappUrl }: { whatsappUrl?: string }) {
     }
     setHydrated(true);
   }, []);
+
+  // Auto-pop once per session unless the visitor already dismissed it.
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      if (sessionStorage.getItem(CHAT_DISMISS_KEY) === "1") return;
+    } catch {
+      // ignore
+    }
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const delay = reduced ? 400 : 1400;
+    const timer = window.setTimeout(() => setOpen(true), delay);
+    return () => window.clearTimeout(timer);
+  }, [hydrated]);
+
+  function closeChat() {
+    setOpen(false);
+    try {
+      sessionStorage.setItem(CHAT_DISMISS_KEY, "1");
+    } catch {
+      // ignore
+    }
+  }
 
   useEffect(() => {
     if (!hydrated) return;
@@ -306,14 +332,13 @@ export function SupportChat({ whatsappUrl }: { whatsappUrl?: string }) {
           setPicked(chatLocale);
           setOpen(true);
         }}
-        className="group fixed bottom-5 end-5 z-40 flex size-14 items-center justify-center rounded-full border border-cyan-400/40 bg-[radial-gradient(circle_at_30%_20%,rgba(56,189,248,0.35),transparent_55%),linear-gradient(145deg,#0b1220,#10243a)] text-cyan-100 shadow-[0_0_0_1px_rgba(56,189,248,0.15),0_12px_40px_rgba(8,47,73,0.55)]"
+        className="group fixed bottom-5 end-5 z-40 flex size-12 items-center justify-center rounded-sm border border-border bg-panel text-accent shadow-[var(--shadow)]"
         aria-label={siteT.open}
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.96 }}
+        whileHover={{ scale: 1.04 }}
+        whileTap={{ scale: 0.97 }}
       >
-        <span className="pointer-events-none absolute inset-0 animate-ping rounded-full bg-cyan-400/20 [animation-duration:2.4s]" />
-        <span className="pointer-events-none absolute inset-1 rounded-full border border-dashed border-cyan-300/30 group-hover:animate-spin [animation-duration:8s]" />
-        <Aperture className="relative size-6 text-cyan-200" aria-hidden />
+        <span className="pointer-events-none absolute inset-0 border border-accent/30" />
+        <Aperture className="relative size-5" aria-hidden />
       </motion.button>
 
       <AnimatePresence>
@@ -324,42 +349,33 @@ export function SupportChat({ whatsappUrl }: { whatsappUrl?: string }) {
             aria-label={t.camLabel}
             dir={rtl ? "rtl" : "ltr"}
             lang={chatLocale}
-            initial={{ opacity: 0, y: 18, scale: 0.96 }}
+            initial={{ opacity: 0, y: 16, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.96 }}
-            transition={{ type: "spring", stiffness: 380, damping: 28 }}
+            exit={{ opacity: 0, y: 10, scale: 0.98 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             className={cn(
-              "fixed bottom-[5.25rem] end-5 z-50 flex h-[min(34rem,calc(100dvh-7rem))] w-[min(23.5rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-[22px] border border-cyan-400/25 bg-[linear-gradient(165deg,rgba(8,15,28,0.97),rgba(12,28,48,0.96))] text-slate-100 shadow-[0_0_0_1px_rgba(56,189,248,0.12),0_24px_80px_rgba(2,8,20,0.65)] backdrop-blur-xl",
+              "fixed bottom-[4.75rem] end-5 z-50 flex h-[min(34rem,calc(100dvh-7rem))] w-[min(23.5rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-sm border border-border bg-panel text-foreground shadow-[var(--shadow)]",
               chatLocale === "am" &&
                 "[font-family:var(--font-noto-ethiopic),sans-serif]",
               chatLocale === "ar" &&
                 "[font-family:var(--font-noto-arabic),sans-serif]",
             )}
           >
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:repeating-linear-gradient(0deg,transparent,transparent_2px,rgba(125,211,252,0.35)_3px)]"
-            />
-            <div
-              aria-hidden
-              className="pointer-events-none absolute -top-16 end-0 size-40 rounded-full bg-cyan-400/20 blur-3xl"
-            />
-
-            <header className="relative z-10 flex items-start justify-between gap-3 border-b border-cyan-400/15 px-4 py-3.5">
+            <header className="relative z-10 flex items-start justify-between gap-3 border-b border-border px-4 py-3.5">
               <div className="min-w-0">
-                <p className="flex items-center gap-2 font-mono text-[10px] tracking-[0.18em] text-cyan-300/90">
-                  <span className="inline-flex size-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
+                <p className="flex items-center gap-2 font-mono text-[10px] tracking-[0.18em] text-accent uppercase">
+                  <span className="inline-flex size-1.5 rounded-full bg-accent" />
                   {t.camLabel}
                 </p>
-                <p className="mt-1 truncate text-sm font-semibold text-white">
+                <p className="mt-1 truncate font-display text-sm font-semibold text-foreground">
                   iSense Support
                 </p>
-                <p className="text-[11px] text-slate-400">{t.online}</p>
+                <p className="text-[11px] text-text-secondary">{t.online}</p>
               </div>
               <button
                 type="button"
-                onClick={() => setOpen(false)}
-                className="rounded-full border border-white/10 bg-white/5 p-2 text-slate-300 transition hover:border-cyan-300/40 hover:text-cyan-100"
+                onClick={closeChat}
+                className="rounded-sm border border-border bg-background p-2 text-text-secondary transition hover:border-accent/50 hover:text-accent"
                 aria-label={t.close}
               >
                 <X className="size-4" />
@@ -372,16 +388,16 @@ export function SupportChat({ whatsappUrl }: { whatsappUrl?: string }) {
             >
               {step === "language" ? (
                 <div className="space-y-4">
-                  <div className="rounded-2xl border border-cyan-400/20 bg-cyan-400/5 p-4">
+                  <div className="rounded-sm border border-border bg-background/60 p-4">
                     <div className="mb-3 flex items-center gap-3">
-                      <span className="inline-flex size-11 items-center justify-center rounded-xl border border-cyan-300/30 bg-[radial-gradient(circle_at_30%_20%,rgba(125,211,252,0.35),rgba(8,47,73,0.6))]">
-                        <Aperture className="size-5 text-cyan-200" />
+                      <span className="inline-flex size-10 items-center justify-center rounded-sm border border-border bg-panel text-accent">
+                        <Aperture className="size-5" />
                       </span>
                       <div>
-                        <p className="text-sm font-semibold text-white">
+                        <p className="text-sm font-semibold text-foreground">
                           {t.langTitle}
                         </p>
-                        <p className="text-xs text-slate-400">{t.langLead}</p>
+                        <p className="text-xs text-text-secondary">{t.langLead}</p>
                       </div>
                     </div>
 
@@ -393,10 +409,10 @@ export function SupportChat({ whatsappUrl }: { whatsappUrl?: string }) {
                           <label
                             key={lang.code}
                             className={cn(
-                              "flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-3 transition",
+                              "flex cursor-pointer items-center gap-3 rounded-sm border px-3 py-3 transition",
                               selected
-                                ? "border-cyan-300/50 bg-cyan-400/10 shadow-[0_0_24px_rgba(34,211,238,0.12)]"
-                                : "border-white/10 bg-white/[0.03] hover:border-cyan-400/25",
+                                ? "border-accent bg-accent/10"
+                                : "border-border bg-panel hover:border-accent/40",
                               lang.code === "am" &&
                                 "[font-family:var(--font-noto-ethiopic),sans-serif]",
                               lang.code === "ar" &&
@@ -406,14 +422,12 @@ export function SupportChat({ whatsappUrl }: { whatsappUrl?: string }) {
                             <span
                               className={cn(
                                 "relative flex size-5 shrink-0 items-center justify-center rounded-full border-2",
-                                selected
-                                  ? "border-cyan-300"
-                                  : "border-slate-500",
+                                selected ? "border-accent" : "border-border",
                               )}
                               aria-hidden
                             >
                               {selected ? (
-                                <span className="size-2.5 rounded-full bg-cyan-300 shadow-[0_0_8px_rgba(103,232,249,0.9)]" />
+                                <span className="size-2.5 rounded-full bg-accent" />
                               ) : null}
                             </span>
                             <input
@@ -424,10 +438,10 @@ export function SupportChat({ whatsappUrl }: { whatsappUrl?: string }) {
                               onChange={() => setPicked(lang.code)}
                               className="sr-only"
                             />
-                            <span className="flex-1 text-sm font-medium text-slate-100">
+                            <span className="flex-1 text-sm font-medium text-foreground">
                               {lang.label}
                             </span>
-                            <span className="rounded-md bg-white/5 px-2 py-0.5 font-mono text-[10px] tracking-wider text-cyan-200/80">
+                            <span className="rounded-sm bg-background px-2 py-0.5 font-mono text-[10px] tracking-wider text-text-secondary">
                               {lang.native}
                             </span>
                           </label>
@@ -439,7 +453,7 @@ export function SupportChat({ whatsappUrl }: { whatsappUrl?: string }) {
                   <button
                     type="button"
                     onClick={() => startChat(picked)}
-                    className="flex w-full items-center justify-center gap-2 rounded-full bg-[linear-gradient(90deg,#22d3ee,#38bdf8)] px-4 py-3 text-sm font-semibold text-slate-950 shadow-[0_0_30px_rgba(34,211,238,0.35)] transition hover:brightness-110"
+                    className="flex w-full items-center justify-center gap-2 rounded-sm bg-accent px-4 py-3 text-sm font-semibold text-on-accent transition hover:brightness-105"
                   >
                     {t.continue}
                     <ChevronRight className={cn("size-4", rtl && "rotate-180")} />
@@ -448,11 +462,11 @@ export function SupportChat({ whatsappUrl }: { whatsappUrl?: string }) {
               ) : (
                 <>
                   {messages.length === 0 ? (
-                    <div className="rounded-2xl border border-cyan-400/15 bg-white/[0.03] p-3.5">
-                      <p className="text-sm font-semibold text-white">
+                    <div className="rounded-sm border border-border bg-background/50 p-3.5">
+                      <p className="text-sm font-semibold text-foreground">
                         {t.greeting}
                       </p>
-                      <p className="mt-1 text-xs leading-relaxed text-slate-400">
+                      <p className="mt-1 text-xs leading-relaxed text-text-secondary">
                         {t.greetingLead}
                       </p>
                     </div>
@@ -462,18 +476,18 @@ export function SupportChat({ whatsappUrl }: { whatsappUrl?: string }) {
                     <div
                       key={`${message.role}-${index}`}
                       className={cn(
-                        "max-w-[92%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed",
+                        "max-w-[92%] rounded-sm px-3.5 py-2.5 text-sm leading-relaxed",
                         message.role === "user"
-                          ? "ms-auto bg-cyan-400/15 text-cyan-50"
-                          : "border border-white/10 bg-slate-950/50 text-slate-200",
+                          ? "ms-auto bg-accent/15 text-foreground"
+                          : "border border-border bg-background text-text-secondary",
                       )}
                     >
                       <p>{message.content}</p>
                       {message.href && message.hrefLabel ? (
                         <Link
                           href={message.href}
-                          onClick={() => setOpen(false)}
-                          className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-cyan-300 hover:text-cyan-200"
+                          onClick={closeChat}
+                          className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-accent hover:brightness-110"
                         >
                           {message.hrefLabel}
                           <ArrowUpRight className="size-3.5" />
@@ -486,7 +500,7 @@ export function SupportChat({ whatsappUrl }: { whatsappUrl?: string }) {
                     <button
                       type="button"
                       onClick={revealTopics}
-                      className="mx-auto flex items-center gap-1.5 rounded-full border border-cyan-400/25 bg-cyan-400/10 px-3.5 py-2 text-xs font-semibold text-cyan-100 transition hover:border-cyan-300/50 hover:bg-cyan-400/15"
+                      className="mx-auto flex items-center gap-1.5 rounded-sm border border-border bg-panel px-3.5 py-2 text-xs font-semibold text-foreground transition hover:border-accent/50 hover:text-accent"
                     >
                       {t.backToTopics}
                       <ChevronRight
@@ -497,7 +511,7 @@ export function SupportChat({ whatsappUrl }: { whatsappUrl?: string }) {
 
                   {showTopics ? (
                     <div className="space-y-2 pt-1">
-                      <p className="font-mono text-[10px] tracking-[0.16em] text-cyan-300/70">
+                      <p className="font-mono text-[10px] tracking-[0.16em] text-accent uppercase">
                         {messages.length > 0 ? t.moreTopics : t.topics}
                       </p>
                       <div className="grid gap-2">
@@ -508,17 +522,17 @@ export function SupportChat({ whatsappUrl }: { whatsappUrl?: string }) {
                               key={topic.id}
                               type="button"
                               onClick={() => askFaq(topic.id)}
-                              className="group flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5 text-start transition hover:border-cyan-300/40 hover:bg-cyan-400/10"
+                              className="group flex items-center gap-3 rounded-sm border border-border bg-background/40 px-3 py-2.5 text-start transition hover:border-accent/45 hover:bg-panel"
                             >
-                              <span className="inline-flex size-9 items-center justify-center rounded-lg border border-cyan-400/20 bg-cyan-400/10 text-cyan-200">
+                              <span className="inline-flex size-9 items-center justify-center rounded-sm border border-border bg-panel text-accent">
                                 <Icon className="size-4" />
                               </span>
-                              <span className="flex-1 text-sm font-medium text-slate-100">
+                              <span className="flex-1 text-sm font-medium text-foreground">
                                 {topic.label}
                               </span>
                               <ChevronRight
                                 className={cn(
-                                  "size-4 text-slate-500 transition group-hover:text-cyan-300",
+                                  "size-4 text-text-secondary transition group-hover:text-accent",
                                   rtl && "rotate-180",
                                 )}
                               />
@@ -533,12 +547,12 @@ export function SupportChat({ whatsappUrl }: { whatsappUrl?: string }) {
             </div>
 
             {step === "chat" ? (
-              <div className="relative z-10 space-y-2 border-t border-cyan-400/15 bg-slate-950/40 px-3 py-3">
+              <div className="relative z-10 space-y-2 border-t border-border bg-background/40 px-3 py-3">
                 <div className="flex items-center justify-between gap-2 px-1">
                   <button
                     type="button"
                     onClick={resetToLanguage}
-                    className="text-[11px] font-medium text-slate-400 transition hover:text-cyan-200"
+                    className="text-[11px] font-medium text-text-secondary transition hover:text-accent"
                   >
                     {t.changeLang}
                   </button>
@@ -546,7 +560,7 @@ export function SupportChat({ whatsappUrl }: { whatsappUrl?: string }) {
                     href={wa}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-300/90 hover:text-emerald-200"
+                    className="inline-flex items-center gap-1 text-[11px] font-medium text-accent hover:brightness-110"
                   >
                     <MessageSquare className="size-3" />
                     {t.continueWhatsApp}
@@ -563,12 +577,12 @@ export function SupportChat({ whatsappUrl }: { whatsappUrl?: string }) {
                     value={input}
                     onChange={(event) => setInput(event.target.value)}
                     placeholder={t.placeholder}
-                    className="flex-1 rounded-full border border-white/10 bg-white/5 px-3.5 py-2.5 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-cyan-300/50"
+                    className="flex-1 rounded-sm border border-border bg-panel px-3.5 py-2.5 text-sm text-foreground outline-none placeholder:text-text-secondary focus:border-accent"
                   />
                   <button
                     type="submit"
                     disabled={busy}
-                    className="inline-flex size-11 items-center justify-center rounded-full bg-cyan-400 text-slate-950 disabled:opacity-50"
+                    className="inline-flex size-11 items-center justify-center rounded-sm bg-accent text-on-accent disabled:opacity-50"
                     aria-label={t.send}
                   >
                     <Send className="size-4" />

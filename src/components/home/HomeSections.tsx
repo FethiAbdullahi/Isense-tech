@@ -4,14 +4,25 @@ import { Link } from "@/i18n/navigation";
 import { Container } from "@/components/ui/Container";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { buttonClass } from "@/components/ui/Button";
+import { ProductStage } from "@/components/ui/ProductStage";
 import { partners } from "@/content/partners";
 import { featuredProjects } from "@/content/products";
+import {
+  getProduct,
+  getProductPath,
+  type CatalogProduct,
+} from "@/content/catalog";
 import { siteConfig } from "../../../config/site";
 import { getPublishedPosts } from "@/lib/queries";
 import { pickLocalized } from "@/lib/i18n-fields";
 
-/** Homepage product strip — distinct categories, not four camera twins. */
-const featured = ["dome", "access", "metal", "hrm"] as const;
+/** Homepage product strip — Ajax flagship + partner lines. */
+const featuredKeys = [
+  { brandId: "ajax", slug: "hub-2-4g" },
+  { brandId: "ajax", slug: "motioncam" },
+  { brandId: "suprema", slug: "biometric-access" },
+  { brandId: "unif1ed", slug: "hrm" },
+] as const;
 
 const pillarLinks = [
   { key: "solutions", href: "/solutions" },
@@ -29,6 +40,9 @@ export async function HomeSections({ locale }: { locale: string }) {
   const tBlog = await getTranslations("blog");
   const tAbout = await getTranslations("about");
   const posts = (await getPublishedPosts()).slice(0, 3);
+  const featured = featuredKeys
+    .map((key) => getProduct(key.brandId, key.slug))
+    .filter((p): p is CatalogProduct => Boolean(p));
 
   const railPartners = [...partners, ...partners];
 
@@ -195,29 +209,29 @@ export async function HomeSections({ locale }: { locale: string }) {
             </Link>
           </div>
           <ul className="mt-12 divide-y divide-border border-y border-border">
-            {featured.map((id, index) => (
-              <li key={id}>
+            {featured.map((product, index) => (
+              <li key={`${product.brandId}-${product.slug}`}>
                 <Link
-                  href={`/products/${id}`}
+                  href={getProductPath(product)}
                   className="group grid items-center gap-4 py-6 transition hover:bg-panel/40 sm:grid-cols-[minmax(0,1fr)_minmax(8rem,12rem)] md:gap-8 md:py-7"
                 >
                   <div className="min-w-0">
                     <p className="font-mono text-[10px] tracking-[0.2em] text-text-secondary uppercase">
-                      {String(index + 1).padStart(2, "0")}
+                      {String(index + 1).padStart(2, "0")} · {product.brandId}
                     </p>
                     <h3 className="mt-2 font-display text-xl tracking-tight text-foreground transition group-hover:text-accent md:text-2xl">
-                      {tProducts(id)}
+                      {product.name}
                     </h3>
                     <p className="mt-2 max-w-xl text-sm leading-relaxed text-text-secondary">
-                      {tProducts(`${id}Body`)}
+                      {product.summary}
                     </p>
                   </div>
-                  <div className="relative aspect-[4/3] w-full max-w-[12rem] overflow-hidden justify-self-end border border-border bg-panel sm:ms-auto">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={`/products/${id}.jpg`}
-                      alt=""
-                      className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
+                  <div className="relative aspect-[4/3] w-full max-w-[12rem] overflow-hidden justify-self-end border border-border sm:ms-auto">
+                    <ProductStage
+                      src={product.image}
+                      variant="native"
+                      className="absolute inset-0 min-h-0"
+                      imgClassName="object-[70%_center]"
                     />
                   </div>
                 </Link>

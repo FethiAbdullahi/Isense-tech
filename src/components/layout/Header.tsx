@@ -9,16 +9,19 @@ import { siteConfig } from "../../../config/site";
 import { cn } from "@/lib/utils";
 import { shellClassName } from "@/components/ui/Container";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { ProductMegaMenu } from "@/components/catalog/ProductMegaMenu";
+import { brands } from "@/content/catalog";
 import { LocaleSwitcher } from "./LocaleSwitcher";
 
 const links = [
   { href: "/", key: "home" },
-  { href: "/products", key: "products" },
+  { href: "/products", key: "products", mega: true },
   { href: "/solutions", key: "solutions" },
   { href: "/coverage", key: "coverage" },
   { href: "/about", key: "about" },
+  { href: "/partners", key: "partners" },
+  { href: "/where-to-buy", key: "whereToBuy" },
   { href: "/blog", key: "blog" },
-  { href: "/#feeds", key: "social" },
   { href: "/contact", key: "contact" },
 ] as const;
 
@@ -84,18 +87,28 @@ export function Header() {
         </Link>
 
         <nav className="hidden items-center gap-6 lg:flex" aria-label="Primary">
-          {links.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="font-sans text-[13px] text-text-secondary transition-colors hover:text-accent"
-            >
-              {t(link.key)}
-            </Link>
-          ))}
+          {links.map((link) =>
+            "mega" in link && link.mega ? (
+              <ProductMegaMenu key={link.href} label={t(link.key)} />
+            ) : (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="font-sans text-[13px] text-text-secondary transition-colors hover:text-accent"
+              >
+                {t(link.key)}
+              </Link>
+            ),
+          )}
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
+          <Link
+            href="/where-to-buy"
+            className="rounded-full border border-foreground/85 bg-foreground px-4 py-2 font-sans text-[12px] font-semibold text-background transition hover:bg-accent hover:border-accent hover:text-on-accent"
+          >
+            {t("whereToBuy")}
+          </Link>
           <LocaleSwitcher compact />
           <ThemeToggle />
         </div>
@@ -130,14 +143,29 @@ export function Header() {
             </div>
             <nav className="flex flex-col p-2" aria-label="Mobile">
               {links.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setOpen(false)}
-                  className="rounded-sm px-4 py-3.5 font-display text-lg tracking-tight text-foreground transition hover:bg-panel-elevated"
-                >
-                  {t(link.key)}
-                </Link>
+                <div key={link.href}>
+                  <Link
+                    href={link.href}
+                    onClick={() => setOpen(false)}
+                    className="block rounded-sm px-4 py-3.5 font-display text-lg tracking-tight text-foreground transition hover:bg-panel-elevated"
+                  >
+                    {t(link.key)}
+                  </Link>
+                  {"mega" in link && link.mega ? (
+                    <div className="mb-2 ms-4 space-y-1 border-s border-border ps-3">
+                      {brands.map((brand) => (
+                        <Link
+                          key={brand.id}
+                          href={`/products/${brand.id}`}
+                          onClick={() => setOpen(false)}
+                          className="block py-1.5 text-sm text-text-secondary hover:text-accent"
+                        >
+                          {brand.name}
+                        </Link>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
               ))}
             </nav>
           </div>

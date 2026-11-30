@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "../../config/site";
-import { products } from "@/content/products";
+import { allProducts, brands, getProductPath } from "@/content/catalog";
 import { routing } from "@/i18n/routing";
 import { getPublishedPosts } from "@/lib/queries";
 
@@ -12,6 +12,8 @@ const staticPaths = [
   "/solutions",
   "/coverage",
   "/specifications",
+  "/where-to-buy",
+  "/partners",
   "/contact",
   "/blog",
 ];
@@ -39,8 +41,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         },
       });
     }
-    for (const product of products) {
-      const path = `/products/${product.id}`;
+    for (const brand of brands) {
+      const path = `/products/${brand.id}`;
+      entries.push({
+        url: localeUrl(locale, path),
+        lastModified: new Date(),
+        changeFrequency: "monthly",
+        priority: 0.65,
+      });
+    }
+    for (const product of allProducts) {
+      const path = getProductPath(product);
       entries.push({
         url: localeUrl(locale, path),
         lastModified: new Date(),

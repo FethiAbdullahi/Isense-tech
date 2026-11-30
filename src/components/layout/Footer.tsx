@@ -39,6 +39,8 @@ export async function Footer() {
                 ["solutions", "/solutions"],
                 ["coverage", "/coverage"],
                 ["about", "/about"],
+                ["whereToBuy", "/where-to-buy"],
+                ["partners", "/partners"],
                 ["blog", "/blog"],
                 ["contact", "/contact"],
               ] as const

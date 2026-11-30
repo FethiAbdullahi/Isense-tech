@@ -5,6 +5,7 @@ import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { HtmlLang } from "@/components/layout/HtmlLang";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
+import { ScrollToTop } from "@/components/ui/ScrollToTop";
 import { SupportChat } from "@/components/widgets/SupportChat";
 import { WhatsAppButton } from "@/components/widgets/WhatsAppButton";
 import { routing } from "@/i18n/routing";
@@ -35,6 +36,7 @@ export default async function LocaleLayout({
           <Header />
           <main className="flex-1">{children}</main>
           <Footer />
+          <ScrollToTop />
           <WhatsAppButton href={whatsappUrl} />
           <SupportChat whatsappUrl={whatsappUrl} />
         </div>
