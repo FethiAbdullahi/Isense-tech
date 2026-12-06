@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowUpRight, Search } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Search } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import {
   brands,
@@ -42,6 +42,14 @@ export function CatalogExplorer({
   const [query, setQuery] = useState("");
   const [compare, setCompare] = useState<CatalogProduct[]>([]);
   const [hovered, setHovered] = useState<string | null>(null);
+  const [mobileOpenBrand, setMobileOpenBrand] = useState<BrandId>(
+    initialBrand ?? "ajax",
+  );
+
+  const brandRowRefs = useRef<Partial<Record<BrandId, HTMLDivElement | null>>>(
+    {},
+  );
+  const productsRef = useRef<HTMLDivElement>(null);
 
   const brand = getBrand(brandId)!;
   const categories = getCategoriesByBrand(brandId);
@@ -63,6 +71,39 @@ export function CatalogExplorer({
     return list;
   }, [brandId, categoryId, query]);
 
+  useEffect(() => {
+    if (initialBrand) {
+      setBrandId(initialBrand);
+      setMobileOpenBrand(initialBrand);
+      setCategoryId("all");
+    }
+  }, [initialBrand]);
+
+  function selectBrand(next: BrandId, opts?: { scrollMobile?: boolean }) {
+    setBrandId(next);
+    setMobileOpenBrand(next);
+    setCategoryId("all");
+    setQuery("");
+    if (opts?.scrollMobile !== false) {
+      requestAnimationFrame(() => {
+        brandRowRefs.current[next]?.scrollIntoView({
+          behavior: reduced ? "auto" : "smooth",
+          block: "start",
+        });
+      });
+    }
+  }
+
+  function selectCategory(next: string | "all") {
+    setCategoryId(next);
+    requestAnimationFrame(() => {
+      productsRef.current?.scrollIntoView({
+        behavior: reduced ? "auto" : "smooth",
+        block: "start",
+      });
+    });
+  }
+
   function toggleCompare(product: CatalogProduct) {
     setCompare((current) => {
       const exists = current.some(
@@ -83,8 +124,124 @@ export function CatalogExplorer({
 
   return (
     <div className="mt-8 pb-16">
-      {/* Brand stage — not chip pills */}
-      <section className="relative overflow-hidden border border-border bg-panel">
+      {/* Mobile: accordion brands with categories nested under the open brand */}
+      <section className="border border-border bg-panel lg:hidden">
+        <div className="border-b border-border px-4 py-3">
+          <p className="font-mono text-[10px] tracking-[0.2em] text-accent uppercase">
+            {productsLabel}
+          </p>
+          <p className="mt-1 text-sm text-text-secondary">
+            Choose a brand to open its categories.
+          </p>
+        </div>
+        <ul className="divide-y divide-border">
+          {brands.map((b, i) => {
+            const open = mobileOpenBrand === b.id;
+            const active = brandId === b.id;
+            const cats = getCategoriesByBrand(b.id);
+            const total = getProductsByBrand(b.id).length;
+            return (
+              <li key={b.id}>
+                <div
+                  ref={(el) => {
+                    brandRowRefs.current[b.id] = el;
+                  }}
+                  className="scroll-mt-24"
+                >
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    onClick={() => {
+                      if (open && active) {
+                        setMobileOpenBrand(b.id);
+                        return;
+                      }
+                      selectBrand(b.id);
+                    }}
+                    className={cn(
+                      "flex w-full items-center gap-3 px-4 py-3.5 text-start transition",
+                      active
+                        ? "bg-accent text-on-accent"
+                        : "bg-panel text-foreground",
+                    )}
+                  >
+                    <span className="font-mono text-[9px] tracking-[0.16em] uppercase opacity-70">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={b.logo}
+                      alt=""
+                      className={cn(
+                        "h-6 w-auto max-w-[3.25rem] object-contain",
+                        active
+                          ? "opacity-90 brightness-0"
+                          : "opacity-60 grayscale",
+                      )}
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-display text-lg leading-none tracking-tight">
+                        {b.name}
+                      </span>
+                      <span className="mt-1 block font-mono text-[10px] tracking-[0.14em] uppercase opacity-70">
+                        {total} devices
+                      </span>
+                    </span>
+                    <ChevronDown
+                      className={cn(
+                        "size-4 shrink-0 transition",
+                        open && "rotate-180",
+                      )}
+                    />
+                  </button>
+
+                  <AnimatePresence initial={false}>
+                    {open ? (
+                      <motion.div
+                        key={`${b.id}-cats`}
+                        initial={reduced ? false : { height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={reduced ? undefined : { height: 0, opacity: 0 }}
+                        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                        className="overflow-hidden border-t border-border bg-background/70"
+                      >
+                        <nav className="px-2 py-2" aria-label={`${b.name} categories`}>
+                          <CategoryButton
+                            active={active && categoryId === "all"}
+                            label={allCategoriesLabel}
+                            count={total}
+                            onClick={() => {
+                              if (!active) selectBrand(b.id, { scrollMobile: false });
+                              selectCategory("all");
+                            }}
+                          />
+                          {cats.map((cat) => (
+                            <CategoryButton
+                              key={cat.id}
+                              active={active && categoryId === cat.id}
+                              label={cat.name}
+                              count={getProductsByBrand(b.id).filter(
+                                (p) => p.categoryId === cat.id,
+                              ).length}
+                              onClick={() => {
+                                if (!active) selectBrand(b.id, { scrollMobile: false });
+                                selectCategory(cat.id);
+                              }}
+                            />
+                          ))}
+                        </nav>
+                      </motion.div>
+                    ) : null}
+                  </AnimatePresence>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      {/* Desktop brand stage */}
+      <section className="relative mt-0 hidden overflow-hidden border border-border bg-panel lg:mt-0 lg:block">
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 panel-shear opacity-80"
@@ -136,11 +293,7 @@ export function CatalogExplorer({
                   <button
                     key={b.id}
                     type="button"
-                    onClick={() => {
-                      setBrandId(b.id);
-                      setCategoryId("all");
-                      setQuery("");
-                    }}
+                    onClick={() => selectBrand(b.id, { scrollMobile: false })}
                     className={cn(
                       "group relative flex items-center justify-between gap-3 overflow-hidden px-4 py-3.5 text-start transition",
                       active
@@ -162,7 +315,9 @@ export function CatalogExplorer({
                       alt=""
                       className={cn(
                         "h-6 w-auto max-w-[3.5rem] object-contain transition",
-                        active ? "opacity-90 brightness-0" : "opacity-50 grayscale group-hover:opacity-80 group-hover:grayscale-0",
+                        active
+                          ? "opacity-90 brightness-0"
+                          : "opacity-50 grayscale group-hover:opacity-80 group-hover:grayscale-0",
                       )}
                     />
                   </button>
@@ -173,9 +328,9 @@ export function CatalogExplorer({
         </div>
       </section>
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)]">
-        {/* Drafting index rail */}
-        <aside className="catalog-index-rail lg:sticky lg:top-24 lg:self-start lg:ps-5">
+      <div className="mt-8 grid gap-8 lg:mt-10 lg:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)]">
+        {/* Desktop category rail */}
+        <aside className="catalog-index-rail hidden lg:sticky lg:top-24 lg:block lg:self-start lg:ps-5">
           <p className="ps-5 font-mono text-[10px] tracking-[0.2em] text-text-secondary uppercase">
             {productsLabel}
           </p>
@@ -200,11 +355,11 @@ export function CatalogExplorer({
           </nav>
         </aside>
 
-        <div className="min-w-0">
+        <div ref={productsRef} className="min-w-0 scroll-mt-24">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="font-mono text-[10px] tracking-[0.2em] text-accent uppercase">
-                {products.length} results
+                {brand.name} · {products.length} results
               </p>
               <p className="mt-1 font-display text-2xl tracking-tight text-foreground md:text-3xl">
                 {categoryId === "all"
@@ -264,7 +419,10 @@ export function CatalogExplorer({
                               {catName}
                             </span>
                           </div>
-                          <Link href={getProductPath(product)} className="mt-4 block">
+                          <Link
+                            href={getProductPath(product)}
+                            className="mt-4 block"
+                          >
                             <h3
                               className={cn(
                                 "font-display text-[clamp(1.55rem,3.2vw,2.35rem)] leading-[1.05] tracking-tight transition duration-300",

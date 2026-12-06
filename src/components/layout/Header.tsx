@@ -3,14 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { Menu, X } from "lucide-react";
+import { ChevronDown, Menu, X } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { siteConfig } from "../../../config/site";
 import { cn } from "@/lib/utils";
 import { shellClassName } from "@/components/ui/Container";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { ProductMegaMenu } from "@/components/catalog/ProductMegaMenu";
-import { brands } from "@/content/catalog";
+import { brands, getCategoriesByBrand } from "@/content/catalog";
 import { LocaleSwitcher } from "./LocaleSwitcher";
 
 const links = [
@@ -29,6 +29,8 @@ export function Header() {
   const t = useTranslations("nav");
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [productsOpen, setProductsOpen] = useState(false);
+  const [mobileBrandId, setMobileBrandId] = useState<string | null>(brands[0]?.id ?? null);
   const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -141,32 +143,102 @@ export function Header() {
               <LocaleSwitcher />
               <ThemeToggle />
             </div>
-            <nav className="flex flex-col p-2" aria-label="Mobile">
-              {links.map((link) => (
-                <div key={link.href}>
+            <nav
+              className="flex max-h-[min(70dvh,32rem)] flex-col overflow-y-auto p-2"
+              aria-label="Mobile"
+            >
+              {links.map((link) =>
+                "mega" in link && link.mega ? (
+                  <div key={link.href} className="border-b border-border/70 pb-2">
+                    <button
+                      type="button"
+                      aria-expanded={productsOpen}
+                      onClick={() => setProductsOpen((v) => !v)}
+                      className="flex w-full items-center justify-between rounded-sm px-4 py-3.5 font-display text-lg tracking-tight text-foreground transition hover:bg-panel-elevated"
+                    >
+                      {t(link.key)}
+                      <ChevronDown
+                        className={cn(
+                          "size-4 text-text-secondary transition",
+                          productsOpen && "rotate-180",
+                        )}
+                      />
+                    </button>
+                    {productsOpen ? (
+                      <div className="ms-2 space-y-1 border-s border-border ps-2">
+                        <Link
+                          href="/products"
+                          onClick={() => setOpen(false)}
+                          className="block rounded-sm px-3 py-2 text-sm text-accent"
+                        >
+                          View all brands
+                        </Link>
+                        {brands.map((brand) => {
+                          const brandOpen = mobileBrandId === brand.id;
+                          const cats = getCategoriesByBrand(brand.id);
+                          return (
+                            <div key={brand.id} className="rounded-sm">
+                              <button
+                                type="button"
+                                aria-expanded={brandOpen}
+                                onClick={() =>
+                                  setMobileBrandId((current) =>
+                                    current === brand.id ? null : brand.id,
+                                  )
+                                }
+                                className={cn(
+                                  "flex w-full items-center justify-between gap-2 px-3 py-2.5 text-start text-sm transition",
+                                  brandOpen
+                                    ? "bg-panel-elevated text-foreground"
+                                    : "text-text-secondary hover:text-foreground",
+                                )}
+                              >
+                                <span className="truncate font-medium">{brand.name}</span>
+                                <ChevronDown
+                                  className={cn(
+                                    "size-3.5 shrink-0 transition",
+                                    brandOpen && "rotate-180",
+                                  )}
+                                />
+                              </button>
+                              {brandOpen ? (
+                                <div className="mb-2 ms-3 space-y-0.5 border-s border-border ps-3">
+                                  <Link
+                                    href={`/products/${brand.id}`}
+                                    onClick={() => setOpen(false)}
+                                    className="block py-1.5 text-sm text-accent"
+                                  >
+                                    All categories
+                                  </Link>
+                                  {cats.map((cat) => (
+                                    <Link
+                                      key={cat.id}
+                                      href={`/products/${brand.id}`}
+                                      onClick={() => setOpen(false)}
+                                      className="block py-1.5 text-sm text-text-secondary hover:text-foreground"
+                                    >
+                                      {cat.name}
+                                    </Link>
+                                  ))}
+                                </div>
+                              ) : null}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ) : null}
+                  </div>
+                ) : (
                   <Link
+                    key={link.href}
                     href={link.href}
                     onClick={() => setOpen(false)}
                     className="block rounded-sm px-4 py-3.5 font-display text-lg tracking-tight text-foreground transition hover:bg-panel-elevated"
                   >
                     {t(link.key)}
                   </Link>
-                  {"mega" in link && link.mega ? (
-                    <div className="mb-2 ms-4 space-y-1 border-s border-border ps-3">
-                      {brands.map((brand) => (
-                        <Link
-                          key={brand.id}
-                          href={`/products/${brand.id}`}
-                          onClick={() => setOpen(false)}
-                          className="block py-1.5 text-sm text-text-secondary hover:text-accent"
-                        >
-                          {brand.name}
-                        </Link>
-                      ))}
-                    </div>
-                  ) : null}
-                </div>
-              ))}
+                ),
+              )}
             </nav>
           </div>
         </>
