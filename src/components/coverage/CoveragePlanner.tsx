@@ -231,8 +231,13 @@ export function CoveragePlanner({
   }
 
   function removeCamera() {
-    if (!selectedId) return;
-    const remaining = layout.cameras.filter((camera) => camera.id !== selectedId);
+    if (layout.cameras.length === 0) return;
+    const targetId =
+      selectedId && layout.cameras.some((camera) => camera.id === selectedId)
+        ? selectedId
+        : layout.cameras[layout.cameras.length - 1]?.id;
+    if (!targetId) return;
+    const remaining = layout.cameras.filter((camera) => camera.id !== targetId);
     setLayouts((current) => ({
       ...current,
       [sector]: { ...current[sector], cameras: remaining },
@@ -306,41 +311,60 @@ export function CoveragePlanner({
           </span>
         </div>
 
-        <div className="mt-5 flex flex-wrap items-center gap-2">
-          {cameraTypes.map((type) => (
+        <div className="mt-5 space-y-3">
+          <div className="flex flex-wrap gap-2">
+            {cameraTypes.map((type) => (
+              <button
+                key={type.id}
+                type="button"
+                className={cn(
+                  "min-h-10 flex-1 rounded-sm border px-3 py-2 text-sm sm:flex-none",
+                  draftType === type.id
+                    ? "border-accent bg-accent/10 text-accent"
+                    : "border-border bg-panel text-text-secondary",
+                )}
+                onClick={() => setDraftType(type.id)}
+              >
+                {t(`types.${type.id}`)}
+              </button>
+            ))}
+          </div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             <button
-              key={type.id}
               type="button"
-              className={cn(
-                "rounded-full border px-3 py-1.5 text-sm",
-                draftType === type.id
-                  ? "border-accent text-accent"
-                  : "border-border bg-panel text-text-secondary",
+              className={buttonClass(
+                "primary",
+                "min-h-11 w-full justify-center px-4 py-2.5 disabled:cursor-not-allowed disabled:opacity-40",
               )}
-              onClick={() => setDraftType(type.id)}
+              onClick={addCamera}
+              disabled={layout.cameras.length >= 12}
             >
-              {t(`types.${type.id}`)}
+              {t("add")}
             </button>
-          ))}
-          <button
-            type="button"
-            className={buttonClass("secondary", "px-4 py-2 disabled:opacity-40")}
-            onClick={addCamera}
-            disabled={layout.cameras.length >= 12}
-          >
-            {t("add")}
-          </button>
-          <button
-            type="button"
-            className={buttonClass("ghost", "px-4 py-2 disabled:opacity-40")}
-            onClick={removeCamera}
-            disabled={!selected}
-          >
-            {t("remove")}
-          </button>
-          <button type="button" className={buttonClass("ghost", "px-4 py-2")} onClick={resetLayout}>
-            {t("reset")}
-          </button>
+            <button
+              type="button"
+              className={buttonClass(
+                "secondary",
+                "min-h-11 w-full justify-center border-border px-4 py-2.5 text-foreground disabled:cursor-not-allowed disabled:opacity-40",
+              )}
+              onClick={removeCamera}
+              disabled={layout.cameras.length === 0}
+              aria-label={t("remove")}
+            >
+              {t("remove")}
+            </button>
+            <button
+              type="button"
+              className={buttonClass(
+                "secondary",
+                "min-h-11 w-full justify-center border-border px-4 py-2.5 text-foreground",
+              )}
+              onClick={resetLayout}
+              aria-label={t("reset")}
+            >
+              {t("reset")}
+            </button>
+          </div>
         </div>
 
         {selected && selectedSpec ? (

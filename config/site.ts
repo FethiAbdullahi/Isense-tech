@@ -1,4 +1,4 @@
-export const DEFAULT_THEME = "dark" as const;
+export const DEFAULT_THEME = "light" as const;
 
 export type ThemeMode = "dark" | "light";
 
@@ -40,7 +40,8 @@ export const siteConfig = {
     { value: "15+", key: "years" },
     { value: "600+", key: "customers" },
   ],
-  themeStorageKey: "isense-theme",
+  /** Bumped so older dark preference is not kept after light became the default. */
+  themeStorageKey: "isense-theme-v2",
 } as const;
 
 /** @deprecated Prefer siteConfig from config/site */

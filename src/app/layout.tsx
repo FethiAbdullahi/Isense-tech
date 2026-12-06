@@ -100,7 +100,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html
       lang={locale}
       dir={locale === "ar" ? "rtl" : "ltr"}
-      data-theme="dark"
+      data-theme="light"
       className={`${syne.variable} ${manrope.variable} ${plexMono.variable} ${notoEthiopic.variable} ${notoArabic.variable} h-full antialiased`}
       suppressHydrationWarning
     >

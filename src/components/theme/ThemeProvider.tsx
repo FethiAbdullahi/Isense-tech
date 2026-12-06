@@ -22,8 +22,6 @@ function readStoredTheme(): ThemeMode {
   if (typeof window === "undefined") return DEFAULT_THEME;
   const stored = window.localStorage.getItem(siteConfig.themeStorageKey);
   if (stored === "light" || stored === "dark") return stored;
-  if (window.matchMedia("(prefers-color-scheme: light)").matches) return "light";
-  if (window.matchMedia("(prefers-color-scheme: dark)").matches) return "dark";
   return DEFAULT_THEME;
 }
 
@@ -31,7 +29,15 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<ThemeMode>(DEFAULT_THEME);
 
   useEffect(() => {
-    setThemeState(readStoredTheme());
+    const next = readStoredTheme();
+    setThemeState(next);
+    document.documentElement.setAttribute("data-theme", next);
+    // Drop legacy key so old dark preference cannot return.
+    try {
+      window.localStorage.removeItem("isense-theme");
+    } catch {
+      /* ignore */
+    }
   }, []);
 
   const setTheme = useCallback((next: ThemeMode) => {
@@ -43,13 +49,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const toggleTheme = useCallback(() => {
     setTheme(theme === "dark" ? "light" : "dark");
   }, [setTheme, theme]);
-
-  useEffect(() => {
-    const current = document.documentElement.getAttribute("data-theme");
-    if (current === "light" || current === "dark") {
-      setThemeState(current);
-    }
-  }, []);
 
   const value = useMemo(
     () => ({ theme, setTheme, toggleTheme }),

@@ -11,7 +11,7 @@
     "solutions": "Solutions",
     "coverage": "Coverage",
     "specifications": "Specifications",
-    "whereToBuy": "Where to buy",
+    "whereToBuy": "Find a partner",
     "partners": "For partners",
     "contact": "Contact",
     "blog": "Blog",
@@ -30,7 +30,7 @@
     "back": "Back",
     "backHome": "Back to home",
     "backSolutions": "Back to solutions",
-    "whereToBuy": "Where to buy",
+    "whereToBuy": "Find a partner",
     "becomePartner": "Become a partner"
   },
   "hero": {
@@ -148,28 +148,28 @@
     }
   },
   "whereToBuy": {
-    "banner": "Authorized iSense partners and our Addis Ababa desk for official sales, installation, and warranty support.",
+    "banner": "Reach our Addis Ababa desk or an authorized iSense partner for sales, installation, and warranty support.",
     "becomePartner": "Become a partner",
-    "title": "Where to buy",
-    "lead": "Specify who you are to find the right official channel for Ajax and our partner brands in Ethiopia.",
-    "whoTitle": "Who are you?",
-    "endUserTitle": "End user",
-    "endUserBody": "A property owner, facility manager, or individual protecting a home, office, or municipal site.",
-    "proTitle": "Security professional",
-    "proBody": "An installer, integrator, reseller, automation technician, or monitoring company responsible for deployment and maintenance.",
-    "viewOptions": "View options",
+    "title": "Find a partner",
+    "lead": "Tell us how you work with security and we’ll point you to the right iSense contact in Ethiopia — our head office or a local partner who can sell, install, and support the system.",
+    "whoTitle": "How do you work with security?",
+    "endUserTitle": "Property owner or manager",
+    "endUserBody": "You protect a home, office, campus, or municipal site and need a quote, install, or aftercare from a trusted local team.",
+    "proTitle": "Installer, reseller, or integrator",
+    "proBody": "You design, sell, install, or monitor systems and need wholesale supply, project support, or training from iSense.",
+    "viewOptions": "Show partners",
     "back": "Back",
-    "authorized": "Authorized partner",
+    "authorized": "iSense partner",
     "showContact": "Show contact",
     "hideContact": "Hide contact",
     "requestCall": "Request a call",
     "requestSent": "Request received. Our desk will call you during business hours.",
-    "callLead": "Leave your details and we will connect you with this partner desk.",
+    "callLead": "Leave your details and we will connect you with this desk.",
     "callName": "Your name",
     "callPhone": "Phone",
     "callSubmit": "Send request",
     "services": "Services",
-    "empty": "No partners match this profile yet. Contact our head office."
+    "empty": "No partners match this profile yet. Contact our head office in Addis Ababa."
   },
   "partnersPage": {
     "kicker": "For partners",
@@ -198,7 +198,7 @@
       },
       "2": {
         "title": "Marketing presence",
-        "body": "Get listed on Where to buy, co-brand opportunities, and ready-to-use product assets."
+        "body": "Get listed on Find a partner, plus co-brand opportunities and ready-to-use product assets."
       },
       "3": {
         "title": "Recurring relationships",
@@ -210,8 +210,8 @@
     "toolsTitle": "Marketing support and tools",
     "tools": {
       "0": {
-        "title": "Where to buy listing",
-        "body": "A dedicated partner profile so end users and PROs can find Show contact and Request a call options."
+        "title": "Partner directory listing",
+        "body": "A dedicated profile on Find a partner so clients can show contact details or request a call."
       },
       "1": {
         "title": "Product assets",

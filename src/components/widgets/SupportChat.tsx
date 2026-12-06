@@ -169,7 +169,6 @@ const FAQ_META: Record<
 const FAQ_ORDER: FaqId[] = ["solutions", "products", "coverage", "contacts"];
 
 const CHAT_STATE_KEY = "isense-support-chat";
-const CHAT_DISMISS_KEY = "isense-chat-dismissed";
 
 export function SupportChat({ whatsappUrl }: { whatsappUrl?: string }) {
   const siteLocale = useLocale() as AppLocale;
@@ -191,6 +190,8 @@ export function SupportChat({ whatsappUrl }: { whatsappUrl?: string }) {
 
   useEffect(() => {
     try {
+      // Clear legacy dismiss flag so refreshes always auto-open again.
+      sessionStorage.removeItem("isense-chat-dismissed");
       const raw = sessionStorage.getItem(CHAT_STATE_KEY);
       if (raw) {
         const saved = JSON.parse(raw) as { chatLocale?: AppLocale };
@@ -207,14 +208,9 @@ export function SupportChat({ whatsappUrl }: { whatsappUrl?: string }) {
     setHydrated(true);
   }, []);
 
-  // Auto-pop once per session unless the visitor already dismissed it.
+  // Auto-pop on every page load / refresh. Closing only hides it for this visit.
   useEffect(() => {
     if (!hydrated) return;
-    try {
-      if (sessionStorage.getItem(CHAT_DISMISS_KEY) === "1") return;
-    } catch {
-      // ignore
-    }
     const reduced =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -225,11 +221,6 @@ export function SupportChat({ whatsappUrl }: { whatsappUrl?: string }) {
 
   function closeChat() {
     setOpen(false);
-    try {
-      sessionStorage.setItem(CHAT_DISMISS_KEY, "1");
-    } catch {
-      // ignore
-    }
   }
 
   useEffect(() => {
