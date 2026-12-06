@@ -20,7 +20,14 @@ import { cn } from "@/lib/utils";
 import { siteConfig } from "../../../config/site";
 import type { AppLocale } from "@/i18n/routing";
 
-type Turn = { role: "user" | "assistant"; content: string; href?: string; hrefLabel?: string };
+type Turn = {
+  role: "user" | "assistant";
+  content: string;
+  href?: string;
+  hrefLabel?: string;
+  whatsappUrl?: string;
+  whatsappLabel?: string;
+};
 type Step = "language" | "chat";
 type FaqId = "solutions" | "products" | "coverage" | "contacts";
 
@@ -66,8 +73,9 @@ const copy = {
     placeholder: "Type a message…",
     send: "Send",
     continueWhatsApp: "Continue on WhatsApp",
+    openWhatsApp: "Open WhatsApp live agent",
     fallback:
-      "The desk is unavailable. Call +251 11 111 4031 or continue on WhatsApp.",
+      "That needs a live agent. Continue on WhatsApp and our desk will help.",
     changeLang: "Change language",
     moreTopics: "More topics",
     backToTopics: "Back to topics",
@@ -107,8 +115,9 @@ const copy = {
     placeholder: "መልዕክት ይጻፉ…",
     send: "ላክ",
     continueWhatsApp: "በWhatsApp ይቀጥሉ",
+    openWhatsApp: "የWhatsApp ቀጥታ ወኪል ክፈት",
     fallback:
-      "ድጋፍ አይገኝም። +251 11 111 4031 ይደውሉ ወይም በWhatsApp ይቀጥሉ።",
+      "ይህ የቀጥታ ወኪል ያስፈልገዋል። በWhatsApp ይቀጥሉ፤ ዴስካችን ይረዳዎታል።",
     changeLang: "ቋንቋ ቀይር",
     moreTopics: "ተጨማሪ ርዕሶች",
     backToTopics: "ወደ ርዕሶች ተመለስ",
@@ -148,8 +157,9 @@ const copy = {
     placeholder: "اكتب رسالة…",
     send: "إرسال",
     continueWhatsApp: "تابع على واتساب",
+    openWhatsApp: "افتح وكيل واتساب المباشر",
     fallback:
-      "المكتب غير متاح. اتصل على +251 11 111 4031 أو تابع على واتساب.",
+      "هذا يحتاج وكيلاً مباشراً. تابع على واتساب وسيتولى مكتبنا المساعدة.",
     changeLang: "تغيير اللغة",
     moreTopics: "مواضيع أخرى",
     backToTopics: "العودة إلى المواضيع",
@@ -296,11 +306,25 @@ export function SupportChat({ whatsappUrl }: { whatsappUrl?: string }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: trimmed, locale: chatLocale }),
       });
-      const data = (await response.json()) as { text?: string };
+      const data = (await response.json()) as {
+        text?: string;
+        handoff?: boolean;
+        whatsappUrl?: string;
+      };
+      const handoffUrl = data.whatsappUrl || wa;
       setMessages((current) => [
         ...current,
-        { role: "assistant", content: data.text ?? t.fallback },
+        {
+          role: "assistant",
+          content: data.text ?? t.fallback,
+          ...(data.handoff
+            ? { whatsappUrl: handoffUrl, whatsappLabel: t.openWhatsApp }
+            : {}),
+        },
       ]);
+      if (data.handoff && data.whatsappUrl) {
+        window.open(data.whatsappUrl, "_blank", "noopener,noreferrer");
+      }
     } finally {
       setBusy(false);
     }
@@ -483,6 +507,18 @@ export function SupportChat({ whatsappUrl }: { whatsappUrl?: string }) {
                           {message.hrefLabel}
                           <ArrowUpRight className="size-3.5" />
                         </Link>
+                      ) : null}
+                      {message.whatsappUrl && message.whatsappLabel ? (
+                        <a
+                          href={message.whatsappUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-2 inline-flex items-center gap-1.5 rounded-sm bg-accent px-3 py-2 text-xs font-semibold text-on-accent hover:brightness-105"
+                        >
+                          <MessageSquare className="size-3.5" />
+                          {message.whatsappLabel}
+                          <ArrowUpRight className="size-3.5" />
+                        </a>
                       ) : null}
                     </div>
                   ))}

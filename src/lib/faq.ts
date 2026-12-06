@@ -1,24 +1,62 @@
 import { fallbackFaqs } from "@/content/cms";
 import { pickLocalized } from "@/lib/i18n-fields";
-import { site } from "@/lib/site";
 import type { FaqRow } from "@/types/database";
 
 export type ChatMessage = { role: "user" | "assistant"; content: string };
 
+export type FaqMatch = {
+  answer: string;
+  faqId: string;
+  score: number;
+};
+
 function scoreFaq(item: FaqRow, q: string) {
-  return item.tags.reduce((sum, tag) => (q.includes(tag.toLowerCase()) ? sum + 1 : sum), 0);
+  let score = item.tags.reduce(
+    (sum, tag) => (q.includes(tag.toLowerCase()) ? sum + 2 : sum),
+    0,
+  );
+
+  for (const locale of ["en", "am", "ar"] as const) {
+    const question = item.question[locale]?.toLowerCase() ?? "";
+    if (!question) continue;
+    const words = question
+      .split(/[\s،؟?!,.؛:/"']+/)
+      .map((w) => w.trim())
+      .filter((w) => w.length > 2);
+    for (const word of words) {
+      if (q.includes(word)) score += 1;
+    }
+  }
+
+  return score;
 }
 
-export function answerFromKnowledge(question: string, locale = "en", faqs: FaqRow[] = fallbackFaqs) {
+export function matchFaq(
+  question: string,
+  locale = "en",
+  faqs: FaqRow[] = fallbackFaqs,
+): FaqMatch | null {
   const q = question.toLowerCase();
   const scored = faqs
     .map((item) => ({ item, score: scoreFaq(item, q) }))
     .filter((row) => row.score > 0)
     .sort((a, b) => b.score - a.score);
 
-  if (scored[0]) {
-    return pickLocalized(scored[0].item.answer, locale);
-  }
+  const best = scored[0];
+  if (!best || best.score < 2) return null;
 
-  return `I can help with products, services, hours, and quotes. Call ${site.phoneDisplay}, email ${site.email}, or continue on WhatsApp: ${site.whatsappUrl}`;
+  return {
+    answer: pickLocalized(best.item.answer, locale),
+    faqId: best.item.id,
+    score: best.score,
+  };
+}
+
+/** @deprecated Prefer matchFaq — kept for older callers. */
+export function answerFromKnowledge(
+  question: string,
+  locale = "en",
+  faqs: FaqRow[] = fallbackFaqs,
+) {
+  return matchFaq(question, locale, faqs)?.answer ?? null;
 }
