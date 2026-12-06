@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import {
   brands,
@@ -14,6 +15,7 @@ import { ProductStage } from "@/components/ui/ProductStage";
 import { cn } from "@/lib/utils";
 
 export function ProductMegaMenu({ label }: { label: string }) {
+  const catalog = useTranslations("catalog");
   const [open, setOpen] = useState(false);
   const [activeBrand, setActiveBrand] = useState(brands[0].id);
   const ref = useRef<HTMLDivElement>(null);
@@ -98,7 +100,7 @@ export function ProductMegaMenu({ label }: { label: string }) {
                         </span>
                         {b.flagship ? (
                           <span className="mt-1 block font-mono text-[9px] tracking-[0.16em] uppercase opacity-70">
-                            Flagship
+                            {catalog("flagship")}
                           </span>
                         ) : null}
                       </span>
@@ -109,7 +111,7 @@ export function ProductMegaMenu({ label }: { label: string }) {
                     onClick={() => setOpen(false)}
                     className="mt-2 block border-t border-border px-3 pt-3 pb-2 font-mono text-[10px] tracking-[0.16em] text-accent uppercase"
                   >
-                    Full catalog →
+                    {catalog("fullCatalog")} →
                   </Link>
                 </div>
 

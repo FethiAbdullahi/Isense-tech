@@ -136,7 +136,7 @@ export default async function CatalogProductPage({
                 <div className="flex items-end justify-between gap-4 border-b border-border pb-4">
                   <div>
                     <p className="font-mono text-[10px] tracking-[0.2em] text-accent uppercase">
-                      Instruments
+                      {catalog("instruments")}
                     </p>
                     <h2 className="mt-2 font-display text-3xl tracking-tight text-foreground">
                       {catalog("capabilityBars")}
@@ -153,10 +153,10 @@ export default async function CatalogProductPage({
               <section className="mt-14">
                 <div className="border-b border-border pb-4">
                   <p className="font-mono text-[10px] tracking-[0.2em] text-accent uppercase">
-                    Gallery
+                    {catalog("gallery")}
                   </p>
                   <h2 className="mt-2 font-display text-3xl tracking-tight text-foreground">
-                    Product visuals
+                    {catalog("productVisuals")}
                   </h2>
                 </div>
                 <ul className="mt-6 grid gap-3 sm:grid-cols-2">
@@ -180,10 +180,10 @@ export default async function CatalogProductPage({
               <section className="mt-14">
                 <div className="border-b border-border pb-4">
                   <p className="font-mono text-[10px] tracking-[0.2em] text-accent uppercase">
-                    Video
+                    {catalog("video")}
                   </p>
                   <h2 className="mt-2 font-display text-3xl tracking-tight text-foreground">
-                    See it in action
+                    {catalog("seeInAction")}
                   </h2>
                 </div>
                 <ul className="mt-6 grid gap-5">
@@ -212,10 +212,10 @@ export default async function CatalogProductPage({
               <section className="mt-14 space-y-10">
                 <div className="border-b border-border pb-4">
                   <p className="font-mono text-[10px] tracking-[0.2em] text-accent uppercase">
-                    Details
+                    {catalog("details")}
                   </p>
                   <h2 className="mt-2 font-display text-3xl tracking-tight text-foreground">
-                    Why it matters
+                    {catalog("whyItMatters")}
                   </h2>
                 </div>
                 {product.sections.map((section) => (
@@ -249,7 +249,7 @@ export default async function CatalogProductPage({
               <div className="flex items-end justify-between gap-4 border-b border-border pb-4">
                 <div>
                   <p className="font-mono text-[10px] tracking-[0.2em] text-text-secondary uppercase">
-                    Datasheet
+                    {catalog("datasheet")}
                   </p>
                   <h2 className="mt-2 font-display text-3xl tracking-tight text-foreground">
                     {specs("title")}

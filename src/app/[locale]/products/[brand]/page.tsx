@@ -38,7 +38,7 @@ export default async function BrandProductsPage({
         <BackLink href="/products" label={cta("viewProducts")} />
         <div className="mt-8 max-w-3xl">
           <p className="font-mono text-[11px] tracking-[0.2em] text-accent uppercase">
-            {brand.flagship ? catalog("flagship") : "Brand line"}
+            {brand.flagship ? catalog("flagship") : catalog("brandLine")}
           </p>
           <h1 className="mt-3 font-display text-[clamp(2.5rem,7vw,4.5rem)] leading-[0.92] tracking-tight text-foreground">
             {brand.name}
@@ -54,7 +54,9 @@ export default async function BrandProductsPage({
           compareLabel={catalog("compare")}
           clearLabel={catalog("clear")}
           addCompareLabel={catalog("addCompare")}
+          inCompareLabel={catalog("inCompare")}
           flagshipLabel={catalog("flagship")}
+          brandLineLabel={catalog("brandLine")}
           productsLabel={catalog("categories")}
         />
       </Container>

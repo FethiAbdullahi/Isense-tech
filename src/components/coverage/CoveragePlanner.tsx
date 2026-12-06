@@ -99,6 +99,7 @@ export function CoveragePlanner({
   );
   const [draftType, setDraftType] = useState<LayoutCamera["type"]>("dome");
   const [send, setSend] = useState<SendState>({ status: "idle" });
+  const [planFile, setPlanFile] = useState<File | null>(null);
 
   const scene = getScene(sector);
   const layout = layouts[sector];
@@ -254,9 +255,49 @@ export function CoveragePlanner({
   const inputClass =
     "mt-1.5 w-full rounded-2xl border border-border bg-background px-3 py-2.5 text-foreground outline-none focus:border-accent";
 
+  const fileAccept =
+    ".pdf,.png,.jpg,.jpeg,.webp,.dwg,.dxf,application/pdf,image/png,image/jpeg,image/webp";
+
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1.45fr)_minmax(18rem,0.8fr)]">
+    <div className="space-y-8">
+      <section
+        id="site-plan-upload"
+        className="scroll-mt-28 rounded-sm border-2 border-dashed border-accent/50 bg-accent/5 p-4 sm:p-5"
+      >
+        <h2 className="font-display text-xl tracking-tight text-foreground sm:text-2xl">
+          {t("uploadTitle")}
+        </h2>
+        <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-text-secondary">
+          {t("uploadLead")}
+        </p>
+        <label className="mt-4 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-sm border border-border bg-background px-4 py-10 text-center transition hover:border-accent">
+          <span className="text-sm font-medium text-foreground sm:text-base">
+            {planFile ? t("planFileChosen", { name: planFile.name }) : t("uploadDrop")}
+          </span>
+          <span className="text-xs text-text-secondary">{t("planFileHint")}</span>
+          <input
+            type="file"
+            accept={fileAccept}
+            className="sr-only"
+            onChange={(event) => {
+              setPlanFile(event.target.files?.[0] ?? null);
+            }}
+          />
+        </label>
+      </section>
+
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1.45fr)_minmax(18rem,0.8fr)]">
       <div className="min-w-0">
+        <div className="mb-4 border border-accent/35 bg-accent/10 px-4 py-3 text-sm leading-relaxed text-foreground">
+          <p>{t("exampleBanner")}</p>
+          <a
+            href="#site-plan-upload"
+            className="mt-2 inline-flex font-medium text-accent underline-offset-4 hover:underline"
+          >
+            {t("uploadJump")}
+          </a>
+        </div>
+
         <div role="tablist" aria-label={t("tabsLabel")} className="flex flex-wrap gap-2">
           {scenes.map((item) => {
             const active = item.sector === sector;
@@ -427,21 +468,19 @@ export function CoveragePlanner({
             event.preventDefault();
             const form = event.currentTarget;
             const data = new FormData(form);
+            data.set("language", locale);
+            data.set("layout", JSON.stringify(layout));
+            data.set("camera_count", String(layout.cameras.length));
+            data.set("coverage_percent", String(analysis.percent));
+            if (planFile) {
+              data.set("plan_file", planFile);
+            } else {
+              data.delete("plan_file");
+            }
             setSend({ status: "sending" });
             const response = await fetch("/api/coverage", {
               method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                name: String(data.get("name") ?? ""),
-                phone: String(data.get("phone") ?? ""),
-                email: String(data.get("email") ?? ""),
-                notes: String(data.get("notes") ?? ""),
-                company_website: String(data.get("company_website") ?? ""),
-                language: locale,
-                layout,
-                camera_count: layout.cameras.length,
-                coverage_percent: analysis.percent,
-              }),
+              body: data,
             });
             const body = (await response.json().catch(() => null)) as {
               whatsappUrl?: string;
@@ -456,9 +495,15 @@ export function CoveragePlanner({
               name: String(data.get("name") ?? ""),
             });
             form.reset();
+            setPlanFile(null);
           }}
         >
-          <h2 className="text-sm text-foreground">{t("formTitle")}</h2>
+          <div>
+            <h2 className="text-sm text-foreground">{t("formTitle")}</h2>
+            <p className="mt-1 text-xs leading-relaxed text-text-secondary">
+              {t("formLead")}
+            </p>
+          </div>
           <div className="absolute h-0 w-0 overflow-hidden" aria-hidden="true">
             <label>
               {t("honeypot")}
@@ -472,6 +517,29 @@ export function CoveragePlanner({
             </label>
           </div>
           <label className="block text-sm text-text-secondary">
+            {t("planFile")}
+            <span
+              className={`mt-1.5 flex min-h-24 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed px-3 py-4 text-center transition ${
+                planFile
+                  ? "border-accent bg-accent/10 text-foreground"
+                  : "border-border bg-background text-text-secondary hover:border-accent"
+              }`}
+            >
+              <span className="text-sm font-medium text-foreground">
+                {planFile ? t("planFileChosen", { name: planFile.name }) : t("uploadDrop")}
+              </span>
+              <span className="text-xs">{t("planFileHint")}</span>
+              <input
+                type="file"
+                accept={fileAccept}
+                className="sr-only"
+                onChange={(event) => {
+                  setPlanFile(event.target.files?.[0] ?? null);
+                }}
+              />
+            </span>
+          </label>
+          <label className="block text-sm text-text-secondary">
             {t("name")}
             <input required name="name" autoComplete="name" className={inputClass} />
           </label>
@@ -484,24 +552,42 @@ export function CoveragePlanner({
             <input required type="email" name="email" autoComplete="email" className={inputClass} />
           </label>
           <label className="block text-sm text-text-secondary">
+            {t("scaleNote")}
+            <input
+              name="scale_note"
+              maxLength={500}
+              placeholder={t("scaleNoteHint")}
+              className={inputClass}
+            />
+          </label>
+          <label className="block text-sm text-text-secondary">
             {t("notes")}
             <textarea name="notes" rows={3} className={inputClass} />
           </label>
-          <button type="submit" className={buttonClass("primary")} disabled={send.status === "sending"}>
+          <button
+            type="submit"
+            className={buttonClass("primary", "w-full justify-center sm:w-auto")}
+            disabled={send.status === "sending"}
+          >
             {send.status === "sending" ? t("sending") : t("submit")}
           </button>
-          {send.status === "error" ? <p className="text-sm text-danger">{t("error")}</p> : null}
+          {send.status === "error" ? (
+            <p className="text-sm text-danger">{t("error")}</p>
+          ) : null}
           {send.status === "sent" ? (
             <div className="space-y-2">
               <p className="text-sm text-accent">{t("success")}</p>
               <a
-                className={buttonClass("secondary")}
-                href={whatsAppHref(send.whatsappUrl, t("whatsappPrefill", {
-                  sector: t(`sectors.${sector}`),
-                  count: layout.cameras.length,
-                  percent: analysis.percent,
-                  name: send.name,
-                }))}
+                className={buttonClass("secondary", "w-full justify-center sm:w-auto")}
+                href={whatsAppHref(
+                  send.whatsappUrl,
+                  t("whatsappPrefill", {
+                    sector: t(`sectors.${sector}`),
+                    count: layout.cameras.length,
+                    percent: analysis.percent,
+                    name: send.name,
+                  }),
+                )}
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -511,6 +597,7 @@ export function CoveragePlanner({
           ) : null}
         </form>
       </aside>
+      </div>
     </div>
   );
 }

@@ -1,14 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Phone, Mail, MapPin, ArrowLeft } from "lucide-react";
+import { Phone, Mail, MapPin, Clock, ArrowUpRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { buttonClass } from "@/components/ui/Button";
-import { dealersForRole, type Dealer, type DealerAudience } from "@/content/dealers";
+import { siteConfig } from "../../../config/site";
 import { cn } from "@/lib/utils";
 
-type Step = "role" | "list" | "call";
+type Audience = "end-user" | "pro";
 
 type Labels = {
   banner: string;
@@ -20,49 +20,36 @@ type Labels = {
   endUserBody: string;
   proTitle: string;
   proBody: string;
-  viewOptions: string;
-  back: string;
-  authorized: string;
-  showContact: string;
-  hideContact: string;
-  requestCall: string;
-  requestSent: string;
-  callLead: string;
-  callName: string;
-  callPhone: string;
-  callSubmit: string;
-  services: string;
-  empty: string;
+  formTitle: string;
+  formLead: string;
+  name: string;
+  phone: string;
+  email: string;
+  message: string;
+  messagePlaceholder: string;
+  submit: string;
+  sending: string;
+  sent: string;
+  error: string;
+  officeTitle: string;
+  officeLead: string;
+  hours: string;
+  call: string;
+  whatsapp: string;
+  openMap: string;
+  servicesTitle: string;
+  serviceSales: string;
+  serviceDesign: string;
+  serviceInstall: string;
+  serviceSupport: string;
 };
 
 export function WhereToBuyFlow({ labels }: { labels: Labels }) {
   const reduced = useReducedMotion();
-  const [step, setStep] = useState<Step>("role");
-  const [role, setRole] = useState<DealerAudience | null>(null);
-  const [revealed, setRevealed] = useState<Record<string, boolean>>({});
-  const [callDealer, setCallDealer] = useState<Dealer | null>(null);
-  const [callSent, setCallSent] = useState(false);
-
-  const list = useMemo(
-    () => (role ? dealersForRole(role) : []),
-    [role],
+  const [audience, setAudience] = useState<Audience>("end-user");
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">(
+    "idle",
   );
-
-  function selectRole(next: DealerAudience) {
-    setRole(next);
-  }
-
-  function openList() {
-    if (!role) return;
-    setStep("list");
-    setRevealed({});
-  }
-
-  function startCall(dealer: Dealer) {
-    setCallDealer(dealer);
-    setCallSent(false);
-    setStep("call");
-  }
 
   return (
     <div>
@@ -88,286 +75,279 @@ export function WhereToBuyFlow({ labels }: { labels: Labels }) {
         </p>
       </div>
 
-      <AnimatePresence mode="wait">
-        {step === "role" ? (
-          <motion.div
-            key="role"
-            initial={reduced ? false : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reduced ? undefined : { opacity: 0, y: -8 }}
-            transition={{ duration: 0.28 }}
-            className="mt-12"
-          >
-            <h2 className="font-display text-2xl tracking-tight text-foreground">
-              {labels.whoTitle}
-            </h2>
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {(
-                [
-                  {
-                    id: "end-user" as const,
-                    title: labels.endUserTitle,
-                    body: labels.endUserBody,
-                  },
-                  {
-                    id: "pro" as const,
-                    title: labels.proTitle,
-                    body: labels.proBody,
-                  },
-                ] as const
-              ).map((option) => {
-                const selected = role === option.id;
-                return (
-                  <button
-                    key={option.id}
-                    type="button"
-                    onClick={() => selectRole(option.id)}
-                    className={cn(
-                      "group flex gap-5 border bg-panel-elevated/40 p-6 text-start transition md:p-8",
-                      selected
-                        ? "border-accent shadow-[var(--shadow)]"
-                        : "border-border hover:border-accent/40",
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        "mt-1 flex size-7 shrink-0 items-center justify-center rounded-full border-2",
-                        selected
-                          ? "border-accent bg-accent/20"
-                          : "border-border",
-                      )}
-                      aria-hidden
-                    >
-                      <span
-                        className={cn(
-                          "size-2.5 rounded-full bg-accent transition",
-                          selected ? "opacity-100" : "opacity-0",
-                        )}
-                      />
-                    </span>
-                    <span>
-                      <span className="block font-display text-xl tracking-tight text-foreground">
-                        {option.title}
-                      </span>
-                      <span className="mt-3 block text-sm leading-relaxed text-text-secondary">
-                        {option.body}
-                      </span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="sticky bottom-4 z-20 mt-10 flex justify-center">
+      <div className="mt-12">
+        <h2 className="font-display text-2xl tracking-tight text-foreground">
+          {labels.whoTitle}
+        </h2>
+        <div className="mt-6 grid gap-4 md:grid-cols-2">
+          {(
+            [
+              {
+                id: "end-user" as const,
+                title: labels.endUserTitle,
+                body: labels.endUserBody,
+              },
+              {
+                id: "pro" as const,
+                title: labels.proTitle,
+                body: labels.proBody,
+              },
+            ] as const
+          ).map((option) => {
+            const selected = audience === option.id;
+            return (
               <button
+                key={option.id}
                 type="button"
-                disabled={!role}
-                onClick={openList}
+                onClick={() => setAudience(option.id)}
                 className={cn(
-                  buttonClass("primary"),
-                  "rounded-full px-10 py-3.5 disabled:cursor-not-allowed disabled:opacity-40",
+                  "group flex gap-5 border bg-panel-elevated/40 p-6 text-start transition md:p-8",
+                  selected
+                    ? "border-accent shadow-[var(--shadow)]"
+                    : "border-border hover:border-accent/40",
                 )}
               >
-                {labels.viewOptions}
+                <span
+                  className={cn(
+                    "mt-1 flex size-7 shrink-0 items-center justify-center rounded-full border-2",
+                    selected ? "border-accent bg-accent/20" : "border-border",
+                  )}
+                  aria-hidden
+                >
+                  <span
+                    className={cn(
+                      "size-2.5 rounded-full bg-accent transition",
+                      selected ? "opacity-100" : "opacity-0",
+                    )}
+                  />
+                </span>
+                <span>
+                  <span className="block font-display text-xl tracking-tight text-foreground">
+                    {option.title}
+                  </span>
+                  <span className="mt-3 block text-sm leading-relaxed text-text-secondary">
+                    {option.body}
+                  </span>
+                </span>
               </button>
-            </div>
-          </motion.div>
-        ) : null}
+            );
+          })}
+        </div>
+      </div>
 
-        {step === "list" ? (
-          <motion.div
-            key="list"
-            initial={reduced ? false : { opacity: 0, y: 12 }}
+      <div className="mt-12 grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(17rem,0.75fr)] lg:items-start">
+        <AnimatePresence mode="wait">
+          <motion.form
+            key={audience}
+            initial={reduced ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={reduced ? undefined : { opacity: 0, y: -8 }}
-            transition={{ duration: 0.28 }}
-            className="mt-10"
+            transition={{ duration: 0.25 }}
+            className="relative space-y-5 border border-border bg-panel p-7 md:p-9"
+            onSubmit={async (event) => {
+              event.preventDefault();
+              const form = event.currentTarget;
+              const data = Object.fromEntries(new FormData(form).entries());
+              const audienceLabel =
+                audience === "pro" ? labels.proTitle : labels.endUserTitle;
+              const message = `[${audienceLabel}]\n${String(data.message ?? "")}`;
+              setStatus("sending");
+              const res = await fetch("/api/contact", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  name: data.name,
+                  email: data.email,
+                  phone: data.phone,
+                  message,
+                  company_website: data.company_website,
+                }),
+              });
+              if (!res.ok) {
+                setStatus("error");
+                return;
+              }
+              setStatus("sent");
+              form.reset();
+            }}
           >
-            <button
-              type="button"
-              onClick={() => setStep("role")}
-              className="inline-flex items-center gap-2 text-sm text-text-secondary transition hover:text-accent"
+            <div>
+              <h2 className="font-display text-2xl tracking-tight text-foreground">
+                {labels.formTitle}
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-text-secondary">
+                {labels.formLead}
+              </p>
+            </div>
+
+            <div
+              className="absolute -left-[9999px] h-0 w-0 overflow-hidden"
+              aria-hidden
             >
-              <ArrowLeft className="size-4" />
-              {labels.back}
+              <label>
+                Company website
+                <input tabIndex={-1} autoComplete="off" name="company_website" />
+              </label>
+            </div>
+
+            <label className="block text-sm text-text-secondary">
+              {labels.name}
+              <input
+                required
+                name="name"
+                autoComplete="name"
+                className="mt-2 w-full border border-border bg-background px-4 py-3 text-foreground outline-none transition focus:border-accent"
+              />
+            </label>
+            <label className="block text-sm text-text-secondary">
+              {labels.phone}
+              <input
+                required
+                name="phone"
+                type="tel"
+                autoComplete="tel"
+                className="mt-2 w-full border border-border bg-background px-4 py-3 text-foreground outline-none transition focus:border-accent"
+              />
+            </label>
+            <label className="block text-sm text-text-secondary">
+              {labels.email}
+              <input
+                required
+                name="email"
+                type="email"
+                autoComplete="email"
+                className="mt-2 w-full border border-border bg-background px-4 py-3 text-foreground outline-none transition focus:border-accent"
+              />
+            </label>
+            <label className="block text-sm text-text-secondary">
+              {labels.message}
+              <textarea
+                required
+                name="message"
+                rows={5}
+                placeholder={labels.messagePlaceholder}
+                className="mt-2 w-full border border-border bg-background px-4 py-3 text-foreground outline-none transition focus:border-accent"
+              />
+            </label>
+
+            <button
+              type="submit"
+              disabled={status === "sending"}
+              className={cn(
+                buttonClass("primary"),
+                "w-full justify-center sm:w-auto disabled:opacity-50",
+              )}
+            >
+              {status === "sending" ? labels.sending : labels.submit}
             </button>
 
-            <ul className="mt-8 space-y-4">
-              {list.map((dealer) => {
-                const open = revealed[dealer.id];
-                return (
-                  <li
-                    key={dealer.id}
-                    className="border border-border bg-panel/50 p-6 md:p-8"
-                  >
-                    <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
-                      <div className="min-w-0">
-                        {dealer.authorized ? (
-                          <p className="font-mono text-[10px] tracking-[0.18em] text-accent uppercase">
-                            {labels.authorized}
-                          </p>
-                        ) : null}
-                        <h3 className="mt-2 font-display text-2xl tracking-tight text-foreground">
-                          {dealer.name}
-                        </h3>
-                        <p className="mt-2 flex items-start gap-2 text-sm text-text-secondary">
-                          <MapPin className="mt-0.5 size-4 shrink-0 text-accent" />
-                          {dealer.city} · {dealer.region}
-                        </p>
-                        <p className="mt-4 font-mono text-[10px] tracking-[0.16em] text-text-secondary uppercase">
-                          {labels.services}
-                        </p>
-                        <ul className="mt-2 flex flex-wrap gap-2">
-                          {dealer.services.map((s) => (
-                            <li
-                              key={s}
-                              className="border border-border px-2.5 py-1 text-xs text-foreground"
-                            >
-                              {s}
-                            </li>
-                          ))}
-                        </ul>
+            {status === "sent" ? (
+              <p className="border border-accent/40 bg-accent/10 px-4 py-3 text-sm text-foreground">
+                {labels.sent}
+              </p>
+            ) : null}
+            {status === "error" ? (
+              <p className="text-sm text-danger">{labels.error}</p>
+            ) : null}
+          </motion.form>
+        </AnimatePresence>
 
-                        <AnimatePresence>
-                          {open ? (
-                            <motion.div
-                              initial={reduced ? false : { height: 0, opacity: 0 }}
-                              animate={{ height: "auto", opacity: 1 }}
-                              exit={reduced ? undefined : { height: 0, opacity: 0 }}
-                              className="overflow-hidden"
-                            >
-                              <div className="mt-6 space-y-3 border-t border-border pt-5 text-sm">
-                                <p className="flex items-center gap-2 text-foreground">
-                                  <Phone className="size-4 text-accent" />
-                                  <a
-                                    href={`tel:${dealer.phone.replace(/\s/g, "")}`}
-                                    className="hover:text-accent"
-                                  >
-                                    {dealer.phone}
-                                  </a>
-                                </p>
-                                <p className="flex items-center gap-2 text-foreground">
-                                  <Mail className="size-4 text-accent" />
-                                  <a
-                                    href={`mailto:${dealer.email}`}
-                                    className="hover:text-accent"
-                                  >
-                                    {dealer.email}
-                                  </a>
-                                </p>
-                                <p className="max-w-lg text-text-secondary">
-                                  {dealer.address}
-                                </p>
-                              </div>
-                            </motion.div>
-                          ) : null}
-                        </AnimatePresence>
-                      </div>
+        <aside className="space-y-4">
+          <div className="border border-border bg-panel-elevated/40 p-6 md:p-7">
+            <p className="font-mono text-[10px] tracking-[0.18em] text-accent uppercase">
+              Addis Ababa
+            </p>
+            <h2 className="mt-2 font-display text-2xl tracking-tight text-foreground">
+              {labels.officeTitle}
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-text-secondary">
+              {labels.officeLead}
+            </p>
 
-                      <div className="flex shrink-0 flex-col gap-3 sm:flex-row lg:flex-col">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setRevealed((prev) => ({
-                              ...prev,
-                              [dealer.id]: !prev[dealer.id],
-                            }))
-                          }
-                          className={buttonClass("secondary")}
-                        >
-                          {open ? labels.hideContact : labels.showContact}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => startCall(dealer)}
-                          className={buttonClass("primary")}
-                        >
-                          {labels.requestCall}
-                        </button>
-                      </div>
-                    </div>
-                  </li>
-                );
-              })}
+            <ul className="mt-6 space-y-3 text-sm text-foreground">
+              <li className="flex items-start gap-3">
+                <Phone className="mt-0.5 size-4 shrink-0 text-accent" />
+                <a
+                  href={`tel:${siteConfig.phoneTel}`}
+                  className="hover:text-accent"
+                >
+                  {siteConfig.phoneDisplay}
+                </a>
+              </li>
+              <li className="flex items-start gap-3">
+                <Mail className="mt-0.5 size-4 shrink-0 text-accent" />
+                <a
+                  href={`mailto:${siteConfig.email}`}
+                  className="hover:text-accent"
+                >
+                  {siteConfig.email}
+                </a>
+              </li>
+              <li className="flex items-start gap-3">
+                <MapPin className="mt-0.5 size-4 shrink-0 text-accent" />
+                <span>{siteConfig.address}</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <Clock className="mt-0.5 size-4 shrink-0 text-accent" />
+                <span>
+                  <span className="block font-mono text-[10px] tracking-[0.14em] text-text-secondary uppercase">
+                    {labels.hours}
+                  </span>
+                  {siteConfig.hours.weekdays}
+                  <br />
+                  {siteConfig.hours.saturday}
+                </span>
+              </li>
             </ul>
 
-            {list.length === 0 ? (
-              <p className="mt-10 text-center text-text-secondary">{labels.empty}</p>
-            ) : null}
-          </motion.div>
-        ) : null}
-
-        {step === "call" && callDealer ? (
-          <motion.div
-            key="call"
-            initial={reduced ? false : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reduced ? undefined : { opacity: 0, y: -8 }}
-            transition={{ duration: 0.28 }}
-            className="mt-10"
-          >
-            <button
-              type="button"
-              onClick={() => setStep("list")}
-              className="inline-flex items-center gap-2 text-sm text-text-secondary transition hover:text-accent"
-            >
-              <ArrowLeft className="size-4" />
-              {labels.back}
-            </button>
-
-            <div className="mx-auto mt-8 max-w-lg border border-border bg-panel p-7 md:p-9">
-              <p className="font-mono text-[10px] tracking-[0.18em] text-accent uppercase">
-                {labels.requestCall}
-              </p>
-              <h3 className="mt-3 font-display text-2xl tracking-tight text-foreground">
-                {callDealer.name}
-              </h3>
-              <p className="mt-3 text-sm leading-relaxed text-text-secondary">
-                {labels.callLead}
-              </p>
-
-              {callSent ? (
-                <p className="mt-8 border border-accent/40 bg-accent/10 px-4 py-3 text-sm text-foreground">
-                  {labels.requestSent}
-                </p>
-              ) : (
-                <form
-                  className="mt-8 space-y-4"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    setCallSent(true);
-                  }}
-                >
-                  <label className="block">
-                    <span className="font-mono text-[10px] tracking-[0.16em] text-text-secondary uppercase">
-                      {labels.callName}
-                    </span>
-                    <input
-                      required
-                      name="name"
-                      className="mt-2 w-full border border-border bg-background px-3 py-2.5 text-sm text-foreground outline-none focus:border-accent"
-                    />
-                  </label>
-                  <label className="block">
-                    <span className="font-mono text-[10px] tracking-[0.16em] text-text-secondary uppercase">
-                      {labels.callPhone}
-                    </span>
-                    <input
-                      required
-                      name="phone"
-                      type="tel"
-                      className="mt-2 w-full border border-border bg-background px-3 py-2.5 text-sm text-foreground outline-none focus:border-accent"
-                    />
-                  </label>
-                  <button type="submit" className={buttonClass("primary")}>
-                    {labels.callSubmit}
-                  </button>
-                </form>
-              )}
+            <div className="mt-6 flex flex-col gap-2.5">
+              <a
+                href={`tel:${siteConfig.phoneTel}`}
+                className={buttonClass("primary", "justify-center")}
+              >
+                {labels.call}
+              </a>
+              <a
+                href={siteConfig.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={buttonClass("secondary", "justify-center")}
+              >
+                {labels.whatsapp}
+                <ArrowUpRight className="size-4" />
+              </a>
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${siteConfig.map.lat},${siteConfig.map.lng}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 pt-1 text-sm text-text-secondary transition hover:text-accent"
+              >
+                {labels.openMap}
+                <ArrowUpRight className="size-3.5" />
+              </a>
             </div>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
+          </div>
+
+          <div className="border border-border bg-panel/50 p-6">
+            <p className="font-mono text-[10px] tracking-[0.16em] text-text-secondary uppercase">
+              {labels.servicesTitle}
+            </p>
+            <ul className="mt-3 grid grid-cols-2 gap-2 text-sm text-foreground">
+              <li className="border border-border px-3 py-2">
+                {labels.serviceSales}
+              </li>
+              <li className="border border-border px-3 py-2">
+                {labels.serviceDesign}
+              </li>
+              <li className="border border-border px-3 py-2">
+                {labels.serviceInstall}
+              </li>
+              <li className="border border-border px-3 py-2">
+                {labels.serviceSupport}
+              </li>
+            </ul>
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }

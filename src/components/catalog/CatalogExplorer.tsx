@@ -24,7 +24,9 @@ export function CatalogExplorer({
   compareLabel,
   clearLabel,
   addCompareLabel,
+  inCompareLabel,
   flagshipLabel,
+  brandLineLabel,
   productsLabel,
 }: {
   initialBrand?: BrandId;
@@ -33,7 +35,9 @@ export function CatalogExplorer({
   compareLabel: string;
   clearLabel: string;
   addCompareLabel: string;
+  inCompareLabel: string;
   flagshipLabel: string;
+  brandLineLabel: string;
   productsLabel: string;
 }) {
   const reduced = useReducedMotion();
@@ -253,7 +257,7 @@ export function CatalogExplorer({
         <div className="relative grid gap-0 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
           <div className="border-b border-border p-6 md:p-8 lg:border-b-0 lg:border-e">
             <p className="font-mono text-[10px] tracking-[0.24em] text-accent uppercase">
-              {brand.flagship ? flagshipLabel : "Brand line"} · {brandTotal}{" "}
+              {brand.flagship ? flagshipLabel : brandLineLabel} · {brandTotal}{" "}
               devices
             </p>
             <AnimatePresence mode="wait">
@@ -472,7 +476,7 @@ export function CatalogExplorer({
                                 : "text-text-secondary hover:text-accent",
                             )}
                           >
-                            {inCompare ? "In compare" : addCompareLabel}
+                            {inCompare ? inCompareLabel : addCompareLabel}
                           </button>
                         </div>
                       </div>

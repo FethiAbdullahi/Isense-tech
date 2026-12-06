@@ -125,7 +125,11 @@ create table if not exists public.coverage_requests (
   camera_count int not null default 0,
   coverage_percent numeric(5,2) not null default 0,
   language text not null default 'en',
-  status text not null default 'new' check (status in ('new','contacted','closed'))
+  status text not null default 'new' check (status in ('new','contacted','closed')),
+  plan_file_path text,
+  plan_file_name text,
+  plan_file_mime text,
+  scale_note text
 );
 
 alter table public.profiles enable row level security;
@@ -258,6 +262,41 @@ drop policy if exists "Admins delete blog images" on storage.objects;
 create policy "Admins delete blog images"
   on storage.objects for delete
   using (bucket_id = 'blog-images' and public.is_admin());
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'site-plans',
+  'site-plans',
+  false,
+  10485760,
+  array[
+    'application/pdf',
+    'image/png',
+    'image/jpeg',
+    'image/webp',
+    'application/octet-stream',
+    'image/vnd.dwg',
+    'application/acad',
+    'application/dxf',
+    'image/vnd.dxf'
+  ]
+)
+on conflict (id) do nothing;
+
+drop policy if exists "Public upload site plans" on storage.objects;
+create policy "Public upload site plans"
+  on storage.objects for insert
+  with check (bucket_id = 'site-plans');
+
+drop policy if exists "Admins read site plans" on storage.objects;
+create policy "Admins read site plans"
+  on storage.objects for select
+  using (bucket_id = 'site-plans' and public.is_admin());
+
+drop policy if exists "Admins delete site plans" on storage.objects;
+create policy "Admins delete site plans"
+  on storage.objects for delete
+  using (bucket_id = 'site-plans' and public.is_admin());
 
 -- Seed defaults (safe upserts)
 insert into public.site_settings (id) values ('default') on conflict (id) do nothing;

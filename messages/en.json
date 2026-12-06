@@ -11,7 +11,7 @@
     "solutions": "Solutions",
     "coverage": "Coverage",
     "specifications": "Specifications",
-    "whereToBuy": "Find a partner",
+    "whereToBuy": "Inquire",
     "partners": "For partners",
     "contact": "Contact",
     "blog": "Blog",
@@ -30,7 +30,7 @@
     "back": "Back",
     "backHome": "Back to home",
     "backSolutions": "Back to solutions",
-    "whereToBuy": "Find a partner",
+    "whereToBuy": "Inquire",
     "becomePartner": "Become a partner"
   },
   "hero": {
@@ -148,28 +148,37 @@
     }
   },
   "whereToBuy": {
-    "banner": "Reach our Addis Ababa desk or an authorized iSense partner for sales, installation, and warranty support.",
+    "banner": "iSense Technologies is your local security team in Ethiopia — sales, design, installation, and support from Addis Ababa.",
     "becomePartner": "Become a partner",
-    "title": "Find a partner",
-    "lead": "Tell us how you work with security and we’ll point you to the right iSense contact in Ethiopia — our head office or a local partner who can sell, install, and support the system.",
-    "whoTitle": "How do you work with security?",
+    "title": "Send an inquiry",
+    "lead": "iSense Technologies sells, designs, installs, and supports security systems across Ethiopia from our Addis Ababa desk. Tell us what you need and we will follow up.",
+    "whoTitle": "Who is this inquiry for?",
     "endUserTitle": "Property owner or manager",
-    "endUserBody": "You protect a home, office, campus, or municipal site and need a quote, install, or aftercare from a trusted local team.",
+    "endUserBody": "You need a quote, site survey, install, or aftercare for a home, office, factory, or campus.",
     "proTitle": "Installer, reseller, or integrator",
-    "proBody": "You design, sell, install, or monitor systems and need wholesale supply, project support, or training from iSense.",
-    "viewOptions": "Show partners",
-    "back": "Back",
-    "authorized": "iSense partner",
-    "showContact": "Show contact",
-    "hideContact": "Hide contact",
-    "requestCall": "Request a call",
-    "requestSent": "Request received. Our desk will call you during business hours.",
-    "callLead": "Leave your details and we will connect you with this desk.",
-    "callName": "Your name",
-    "callPhone": "Phone",
-    "callSubmit": "Send request",
-    "services": "Services",
-    "empty": "No partners match this profile yet. Contact our head office in Addis Ababa."
+    "proBody": "You need wholesale supply, project design support, training, or warranty coordination from iSense.",
+    "formTitle": "Inquiry form",
+    "formLead": "Share a short brief. We reply during business hours by phone, email, or WhatsApp.",
+    "name": "Name",
+    "phone": "Phone",
+    "email": "Email",
+    "message": "What do you need?",
+    "messagePlaceholder": "Site type, brands of interest, timeline, or anything we should know…",
+    "submit": "Send inquiry",
+    "sending": "Sending…",
+    "sent": "Inquiry received. Our desk will follow up during business hours.",
+    "error": "Could not send. Call us or try again.",
+    "officeTitle": "iSense head office",
+    "officeLead": "Ellis Trading House PLC · MK Business Center, Churchill Avenue.",
+    "hours": "Hours",
+    "call": "Call iSense",
+    "whatsapp": "WhatsApp",
+    "openMap": "Open map",
+    "servicesTitle": "What we handle",
+    "serviceSales": "Sales",
+    "serviceDesign": "Design",
+    "serviceInstall": "Installation",
+    "serviceSupport": "Support"
   },
   "partnersPage": {
     "kicker": "For partners",
@@ -198,7 +207,7 @@
       },
       "2": {
         "title": "Marketing presence",
-        "body": "Get listed on Find a partner, plus co-brand opportunities and ready-to-use product assets."
+        "body": "Co-brand opportunities and ready-to-use product assets when you sell and install through iSense."
       },
       "3": {
         "title": "Recurring relationships",
@@ -210,8 +219,8 @@
     "toolsTitle": "Marketing support and tools",
     "tools": {
       "0": {
-        "title": "Partner directory listing",
-        "body": "A dedicated profile on Find a partner so clients can show contact details or request a call."
+        "title": "Lead handoff",
+        "body": "Qualified inquiries from the iSense desk can be routed to authorized channel partners when a project fits."
       },
       "1": {
         "title": "Product assets",
@@ -400,7 +409,12 @@
   "coverage": {
     "kicker": "Coverage planner",
     "title": "Design your coverage",
-    "lead": "Place cameras on a top-down plan. Walls clip each field of view, and a floor grid shows how much of the site is seen.",
+    "lead": "Try an example plan to see how camera coverage works — then send your own floor plan or site drawing so our Addis Ababa team can design the real layout.",
+    "exampleBanner": "These home, office, factory, and campus plans are examples for learning. Your building will be different — upload your PDF, PNG, JPG, or CAD export in the form on this page.",
+    "uploadJump": "Upload your site plan",
+    "uploadTitle": "Your site plan",
+    "uploadLead": "Attach your floor plan or site drawing here. Practice on the example plans below, then send your real file with your contact details.",
+    "uploadDrop": "Choose file — PDF, PNG, JPG, WEBP, DWG, or DXF",
     "tabsLabel": "Site type",
     "sectors": {
       "home": "Home",
@@ -427,17 +441,23 @@
       "bullet": "Bullet",
       "ptz": "PTZ"
     },
-    "formTitle": "Send my layout",
+    "formTitle": "Send for a real design",
+    "formLead": "Optional: practice on the example plan above. For a quote on your site, upload your drawing — we’ll review it and reply.",
     "name": "Name",
     "phone": "Phone",
     "email": "Email",
     "notes": "Notes",
-    "submit": "Send my layout",
+    "planFile": "Your site plan",
+    "planFileHint": "PDF, PNG, JPG, WEBP, DWG, or DXF — up to 10 MB.",
+    "planFileChosen": "Selected: {name}",
+    "scaleNote": "Scale or size note",
+    "scaleNoteHint": "Optional — e.g. “corridor is about 12 m” or “drawing is 1:100”.",
+    "submit": "Send to iSense",
     "sending": "Sending…",
-    "error": "Could not send the layout. Call us or try again.",
-    "success": "Layout received. Continue the conversation on WhatsApp.",
+    "error": "Could not send. Call us or try again.",
+    "success": "Received. We’ll review your plan and follow up — continue on WhatsApp if you like.",
     "whatsapp": "Open WhatsApp",
-    "whatsappPrefill": "iSense coverage plan — {sector}, {count} cameras, {percent}% coverage. {name}",
+    "whatsappPrefill": "iSense coverage request — {sector}, {count} cameras on example, {percent}% demo coverage. {name}. I uploaded / will share my site plan.",
     "honeypot": "Company website",
     "zone": {
       "entrance": "Entrance",
@@ -532,11 +552,27 @@
     "compare": "Compare",
     "clear": "Clear",
     "addCompare": "Compare",
+    "inCompare": "In compare",
+    "brandLine": "Brand line",
     "flagship": "Flagship",
+    "fullCatalog": "Full catalog",
     "capabilityBars": "Capability bars",
+    "instruments": "Instruments",
+    "gallery": "Gallery",
+    "productVisuals": "Product visuals",
+    "video": "Video",
+    "seeInAction": "See it in action",
+    "details": "Details",
+    "whyItMatters": "Why it matters",
+    "datasheet": "Datasheet",
     "compatibility": "Hub compatibility",
     "requestQuote": "Request a quote",
     "suppliedBy": "Available through iSense Technologies in Ethiopia — survey, install, and support.",
     "officialSpecs": "Manufacturer product page"
+  },
+  "a11y": {
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "scrollTop": "Scroll to top"
   }
 }

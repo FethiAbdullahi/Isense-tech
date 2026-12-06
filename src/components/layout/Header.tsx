@@ -27,6 +27,8 @@ const links = [
 
 export function Header() {
   const t = useTranslations("nav");
+  const catalog = useTranslations("catalog");
+  const a11y = useTranslations("a11y");
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [productsOpen, setProductsOpen] = useState(false);
@@ -121,7 +123,7 @@ export function Header() {
           className="relative z-50 inline-flex size-10 items-center justify-center rounded-sm border border-border text-text-secondary lg:hidden"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
-          aria-label={open ? "Close menu" : "Open menu"}
+          aria-label={open ? a11y("closeMenu") : a11y("openMenu")}
         >
           {open ? <X className="size-4" /> : <Menu className="size-4" />}
         </button>
@@ -131,7 +133,7 @@ export function Header() {
         <>
           <button
             type="button"
-            aria-label="Close menu"
+            aria-label={a11y("closeMenu")}
             className="fixed inset-0 z-40 bg-background/70 lg:hidden"
             onClick={() => setOpen(false)}
           />
@@ -208,7 +210,7 @@ export function Header() {
                                     onClick={() => setOpen(false)}
                                     className="block py-1.5 text-sm text-accent"
                                   >
-                                    All categories
+                                    {catalog("allCategories")}
                                   </Link>
                                   {cats.map((cat) => (
                                     <Link

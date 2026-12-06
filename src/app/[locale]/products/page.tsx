@@ -41,7 +41,9 @@ export default async function ProductsPage({
           compareLabel={catalog("compare")}
           clearLabel={catalog("clear")}
           addCompareLabel={catalog("addCompare")}
+          inCompareLabel={catalog("inCompare")}
           flagshipLabel={catalog("flagship")}
+          brandLineLabel={catalog("brandLine")}
           productsLabel={catalog("categories")}
         />
       </Container>

@@ -46,7 +46,10 @@ export default async function CoveragePage({
       <Container>
         <BackLink href="/solutions" label={cta("backSolutions")} />
         <SectionHeader as="h1" kicker={t("kicker")} title={t("title")} lead={t("lead")} />
-        <div className="mt-10 overflow-x-auto rounded-sm border border-border bg-panel p-3 shadow-[var(--shadow)] sm:p-4 md:p-7">
+        <p className="mt-6 max-w-3xl border-s-2 border-accent ps-4 text-sm leading-relaxed text-text-secondary md:text-base">
+          {t("exampleBanner")}
+        </p>
+        <div className="mt-8 overflow-x-auto rounded-sm border border-border bg-panel p-3 shadow-[var(--shadow)] sm:p-4 md:p-7">
           <CoveragePlanner packages={packages} initialSector={initialSector} />
         </div>
       </Container>

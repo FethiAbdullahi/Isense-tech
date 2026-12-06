@@ -83,6 +83,10 @@ export type CoverageRequest = {
   coverage_percent: number;
   language: string;
   status: "new" | "contacted" | "closed";
+  plan_file_path: string | null;
+  plan_file_name: string | null;
+  plan_file_mime: string | null;
+  scale_note: string | null;
 };
 
 export const cameraLabel: Record<SocialPost["platform"], string> = {
