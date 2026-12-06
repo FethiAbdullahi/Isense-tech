@@ -36,11 +36,46 @@ export default async function WhereToBuyPage({
             becomePartner: t("becomePartner"),
             title: t("title"),
             lead: t("lead"),
-            whoTitle: t("whoTitle"),
-            endUserTitle: t("endUserTitle"),
-            endUserBody: t("endUserBody"),
-            proTitle: t("proTitle"),
-            proBody: t("proBody"),
+            customerTitle: t("customerTitle"),
+            firstTimeTitle: t("firstTimeTitle"),
+            firstTimeBody: t("firstTimeBody"),
+            existingTitle: t("existingTitle"),
+            existingBody: t("existingBody"),
+            typeTitle: t("typeTitle"),
+            types: {
+              quotation: {
+                title: t("types.quotation.title"),
+                body: t("types.quotation.body"),
+              },
+              survey: {
+                title: t("types.survey.title"),
+                body: t("types.survey.body"),
+              },
+              installation: {
+                title: t("types.installation.title"),
+                body: t("types.installation.body"),
+              },
+              support: {
+                title: t("types.support.title"),
+                body: t("types.support.body"),
+              },
+              training: {
+                title: t("types.training.title"),
+                body: t("types.training.body"),
+              },
+              coverage: {
+                title: t("types.coverage.title"),
+                body: t("types.coverage.body"),
+              },
+              wholesale: {
+                title: t("types.wholesale.title"),
+                body: t("types.wholesale.body"),
+              },
+              other: {
+                title: t("types.other.title"),
+                body: t("types.other.body"),
+              },
+            },
             formTitle: t("formTitle"),
             formLead: t("formLead"),
             name: t("name"),

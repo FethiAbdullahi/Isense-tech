@@ -1,25 +1,36 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Phone, Mail, MapPin, Clock, ArrowUpRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { buttonClass } from "@/components/ui/Button";
 import { siteConfig } from "../../../config/site";
 import { cn } from "@/lib/utils";
 
-type Audience = "end-user" | "pro";
+type CustomerStatus = "first-time" | "existing";
+
+type InquiryType =
+  | "quotation"
+  | "survey"
+  | "installation"
+  | "support"
+  | "training"
+  | "coverage"
+  | "wholesale"
+  | "other";
 
 type Labels = {
   banner: string;
   becomePartner: string;
   title: string;
   lead: string;
-  whoTitle: string;
-  endUserTitle: string;
-  endUserBody: string;
-  proTitle: string;
-  proBody: string;
+  customerTitle: string;
+  firstTimeTitle: string;
+  firstTimeBody: string;
+  existingTitle: string;
+  existingBody: string;
+  typeTitle: string;
+  types: Record<InquiryType, { title: string; body: string }>;
   formTitle: string;
   formLead: string;
   name: string;
@@ -44,12 +55,75 @@ type Labels = {
   serviceSupport: string;
 };
 
+const INQUIRY_ORDER: InquiryType[] = [
+  "quotation",
+  "survey",
+  "installation",
+  "support",
+  "training",
+  "coverage",
+  "wholesale",
+  "other",
+];
+
+function ChoiceCard({
+  selected,
+  title,
+  body,
+  onClick,
+}: {
+  selected: boolean;
+  title: string;
+  body: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        "group flex gap-4 border bg-panel-elevated/40 p-5 text-start transition md:p-6",
+        selected
+          ? "border-accent shadow-[var(--shadow)]"
+          : "border-border hover:border-accent/40",
+      )}
+    >
+      <span
+        className={cn(
+          "mt-1 flex size-6 shrink-0 items-center justify-center rounded-full border-2",
+          selected ? "border-accent bg-accent/20" : "border-border",
+        )}
+        aria-hidden
+      >
+        <span
+          className={cn(
+            "size-2 rounded-full bg-accent transition",
+            selected ? "opacity-100" : "opacity-0",
+          )}
+        />
+      </span>
+      <span>
+        <span className="block font-display text-lg tracking-tight text-foreground md:text-xl">
+          {title}
+        </span>
+        <span className="mt-2 block text-sm leading-relaxed text-text-secondary">
+          {body}
+        </span>
+      </span>
+    </button>
+  );
+}
+
 export function WhereToBuyFlow({ labels }: { labels: Labels }) {
-  const reduced = useReducedMotion();
-  const [audience, setAudience] = useState<Audience>("end-user");
+  const [customer, setCustomer] = useState<CustomerStatus>("first-time");
+  const [inquiryType, setInquiryType] = useState<InquiryType>("quotation");
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">(
     "idle",
   );
+
+  const customerLabel =
+    customer === "existing" ? labels.existingTitle : labels.firstTimeTitle;
+  const typeLabel = labels.types[inquiryType].title;
 
   return (
     <div>
@@ -77,179 +151,156 @@ export function WhereToBuyFlow({ labels }: { labels: Labels }) {
 
       <div className="mt-12">
         <h2 className="font-display text-2xl tracking-tight text-foreground">
-          {labels.whoTitle}
+          {labels.customerTitle}
         </h2>
         <div className="mt-6 grid gap-4 md:grid-cols-2">
-          {(
-            [
-              {
-                id: "end-user" as const,
-                title: labels.endUserTitle,
-                body: labels.endUserBody,
-              },
-              {
-                id: "pro" as const,
-                title: labels.proTitle,
-                body: labels.proBody,
-              },
-            ] as const
-          ).map((option) => {
-            const selected = audience === option.id;
-            return (
-              <button
-                key={option.id}
-                type="button"
-                onClick={() => setAudience(option.id)}
-                className={cn(
-                  "group flex gap-5 border bg-panel-elevated/40 p-6 text-start transition md:p-8",
-                  selected
-                    ? "border-accent shadow-[var(--shadow)]"
-                    : "border-border hover:border-accent/40",
-                )}
-              >
-                <span
-                  className={cn(
-                    "mt-1 flex size-7 shrink-0 items-center justify-center rounded-full border-2",
-                    selected ? "border-accent bg-accent/20" : "border-border",
-                  )}
-                  aria-hidden
-                >
-                  <span
-                    className={cn(
-                      "size-2.5 rounded-full bg-accent transition",
-                      selected ? "opacity-100" : "opacity-0",
-                    )}
-                  />
-                </span>
-                <span>
-                  <span className="block font-display text-xl tracking-tight text-foreground">
-                    {option.title}
-                  </span>
-                  <span className="mt-3 block text-sm leading-relaxed text-text-secondary">
-                    {option.body}
-                  </span>
-                </span>
-              </button>
-            );
-          })}
+          <ChoiceCard
+            selected={customer === "first-time"}
+            title={labels.firstTimeTitle}
+            body={labels.firstTimeBody}
+            onClick={() => setCustomer("first-time")}
+          />
+          <ChoiceCard
+            selected={customer === "existing"}
+            title={labels.existingTitle}
+            body={labels.existingBody}
+            onClick={() => setCustomer("existing")}
+          />
+        </div>
+      </div>
+
+      <div className="mt-12">
+        <h2 className="font-display text-2xl tracking-tight text-foreground">
+          {labels.typeTitle}
+        </h2>
+        <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {INQUIRY_ORDER.map((id) => (
+            <ChoiceCard
+              key={id}
+              selected={inquiryType === id}
+              title={labels.types[id].title}
+              body={labels.types[id].body}
+              onClick={() => setInquiryType(id)}
+            />
+          ))}
         </div>
       </div>
 
       <div className="mt-12 grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(17rem,0.75fr)] lg:items-start">
-        <AnimatePresence mode="wait">
-          <motion.form
-            key={audience}
-            initial={reduced ? false : { opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.25 }}
-            className="relative space-y-5 border border-border bg-panel p-7 md:p-9"
-            onSubmit={async (event) => {
-              event.preventDefault();
-              const form = event.currentTarget;
-              const data = Object.fromEntries(new FormData(form).entries());
-              const audienceLabel =
-                audience === "pro" ? labels.proTitle : labels.endUserTitle;
-              const message = `[${audienceLabel}]\n${String(data.message ?? "")}`;
-              setStatus("sending");
-              const res = await fetch("/api/contact", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  name: data.name,
-                  email: data.email,
-                  phone: data.phone,
-                  message,
-                  company_website: data.company_website,
-                }),
-              });
-              if (!res.ok) {
-                setStatus("error");
-                return;
-              }
-              setStatus("sent");
-              form.reset();
-            }}
+        <form
+          className="relative space-y-5 border border-border bg-panel p-7 md:p-9"
+          onSubmit={async (event) => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const data = Object.fromEntries(new FormData(form).entries());
+            const message = [
+              `Customer: ${customerLabel}`,
+              `Inquiry type: ${typeLabel}`,
+              "",
+              String(data.message ?? ""),
+            ].join("\n");
+            setStatus("sending");
+            const res = await fetch("/api/contact", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                name: data.name,
+                email: data.email,
+                phone: data.phone,
+                message,
+                company_website: data.company_website,
+              }),
+            });
+            if (!res.ok) {
+              setStatus("error");
+              return;
+            }
+            setStatus("sent");
+            form.reset();
+          }}
+        >
+          <div>
+            <h2 className="font-display text-2xl tracking-tight text-foreground">
+              {labels.formTitle}
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-text-secondary">
+              {labels.formLead}
+            </p>
+            <p className="mt-3 font-mono text-[10px] tracking-[0.14em] text-accent uppercase">
+              {customerLabel} · {typeLabel}
+            </p>
+          </div>
+
+          <div
+            className="absolute -left-[9999px] h-0 w-0 overflow-hidden"
+            aria-hidden
           >
-            <div>
-              <h2 className="font-display text-2xl tracking-tight text-foreground">
-                {labels.formTitle}
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-text-secondary">
-                {labels.formLead}
-              </p>
-            </div>
-
-            <div
-              className="absolute -left-[9999px] h-0 w-0 overflow-hidden"
-              aria-hidden
-            >
-              <label>
-                Company website
-                <input tabIndex={-1} autoComplete="off" name="company_website" />
-              </label>
-            </div>
-
-            <label className="block text-sm text-text-secondary">
-              {labels.name}
-              <input
-                required
-                name="name"
-                autoComplete="name"
-                className="mt-2 w-full border border-border bg-background px-4 py-3 text-foreground outline-none transition focus:border-accent"
-              />
+            <label>
+              Company website
+              <input tabIndex={-1} autoComplete="off" name="company_website" />
             </label>
-            <label className="block text-sm text-text-secondary">
-              {labels.phone}
-              <input
-                required
-                name="phone"
-                type="tel"
-                autoComplete="tel"
-                className="mt-2 w-full border border-border bg-background px-4 py-3 text-foreground outline-none transition focus:border-accent"
-              />
-            </label>
-            <label className="block text-sm text-text-secondary">
-              {labels.email}
-              <input
-                required
-                name="email"
-                type="email"
-                autoComplete="email"
-                className="mt-2 w-full border border-border bg-background px-4 py-3 text-foreground outline-none transition focus:border-accent"
-              />
-            </label>
-            <label className="block text-sm text-text-secondary">
-              {labels.message}
-              <textarea
-                required
-                name="message"
-                rows={5}
-                placeholder={labels.messagePlaceholder}
-                className="mt-2 w-full border border-border bg-background px-4 py-3 text-foreground outline-none transition focus:border-accent"
-              />
-            </label>
+          </div>
 
-            <button
-              type="submit"
-              disabled={status === "sending"}
-              className={cn(
-                buttonClass("primary"),
-                "w-full justify-center sm:w-auto disabled:opacity-50",
-              )}
-            >
-              {status === "sending" ? labels.sending : labels.submit}
-            </button>
+          <label className="block text-sm text-text-secondary">
+            {labels.name}
+            <input
+              required
+              name="name"
+              autoComplete="name"
+              className="mt-2 w-full border border-border bg-background px-4 py-3 text-foreground outline-none transition focus:border-accent"
+            />
+          </label>
+          <label className="block text-sm text-text-secondary">
+            {labels.phone}
+            <input
+              required
+              name="phone"
+              type="tel"
+              autoComplete="tel"
+              className="mt-2 w-full border border-border bg-background px-4 py-3 text-foreground outline-none transition focus:border-accent"
+            />
+          </label>
+          <label className="block text-sm text-text-secondary">
+            {labels.email}
+            <input
+              required
+              name="email"
+              type="email"
+              autoComplete="email"
+              className="mt-2 w-full border border-border bg-background px-4 py-3 text-foreground outline-none transition focus:border-accent"
+            />
+          </label>
+          <label className="block text-sm text-text-secondary">
+            {labels.message}
+            <textarea
+              required
+              name="message"
+              rows={5}
+              placeholder={labels.messagePlaceholder}
+              className="mt-2 w-full border border-border bg-background px-4 py-3 text-foreground outline-none transition focus:border-accent"
+            />
+          </label>
 
-            {status === "sent" ? (
-              <p className="border border-accent/40 bg-accent/10 px-4 py-3 text-sm text-foreground">
-                {labels.sent}
-              </p>
-            ) : null}
-            {status === "error" ? (
-              <p className="text-sm text-danger">{labels.error}</p>
-            ) : null}
-          </motion.form>
-        </AnimatePresence>
+          <button
+            type="submit"
+            disabled={status === "sending"}
+            className={cn(
+              buttonClass("primary"),
+              "w-full justify-center sm:w-auto disabled:opacity-50",
+            )}
+          >
+            {status === "sending" ? labels.sending : labels.submit}
+          </button>
+
+          {status === "sent" ? (
+            <p className="border border-accent/40 bg-accent/10 px-4 py-3 text-sm text-foreground">
+              {labels.sent}
+            </p>
+          ) : null}
+          {status === "error" ? (
+            <p className="text-sm text-danger">{labels.error}</p>
+          ) : null}
+        </form>
 
         <aside className="space-y-4">
           <div className="border border-border bg-panel-elevated/40 p-6 md:p-7">

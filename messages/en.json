@@ -152,11 +152,46 @@
     "becomePartner": "Become a partner",
     "title": "Send an inquiry",
     "lead": "iSense Technologies sells, designs, installs, and supports security systems across Ethiopia from our Addis Ababa desk. Tell us what you need and we will follow up.",
-    "whoTitle": "Who is this inquiry for?",
-    "endUserTitle": "Property owner or manager",
-    "endUserBody": "You need a quote, site survey, install, or aftercare for a home, office, factory, or campus.",
-    "proTitle": "Installer, reseller, or integrator",
-    "proBody": "You need wholesale supply, project design support, training, or warranty coordination from iSense.",
+    "customerTitle": "Are you a new or existing customer?",
+    "firstTimeTitle": "First-time customer",
+    "firstTimeBody": "You are contacting iSense for the first time — quote, survey, or a new project.",
+    "existingTitle": "Existing customer",
+    "existingBody": "You already work with iSense and need support, warranty, expansion, or a follow-up quote.",
+    "typeTitle": "What is this inquiry about?",
+    "types": {
+      "quotation": {
+        "title": "Quotation",
+        "body": "Request a price proposal for products, a full system, or a project."
+      },
+      "survey": {
+        "title": "Site survey & design",
+        "body": "Ask for a site visit, camera layout, or bill of materials."
+      },
+      "installation": {
+        "title": "Installation",
+        "body": "Schedule commissioning, cabling, or device installation."
+      },
+      "support": {
+        "title": "Support & warranty",
+        "body": "Get help with an installed system, spare parts, or warranty claims."
+      },
+      "training": {
+        "title": "Training",
+        "body": "Book product or installer training for your team."
+      },
+      "coverage": {
+        "title": "Coverage planner",
+        "body": "Need help after designing coverage or uploading a site plan."
+      },
+      "wholesale": {
+        "title": "Wholesale / integrator",
+        "body": "Supply, project support, or channel pricing for installers and resellers."
+      },
+      "other": {
+        "title": "Other",
+        "body": "Anything else — describe it in the form below."
+      }
+    },
     "formTitle": "Inquiry form",
     "formLead": "Share a short brief. We reply during business hours by phone, email, or WhatsApp.",
     "name": "Name",
