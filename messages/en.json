@@ -34,14 +34,18 @@
     "becomePartner": "Become a partner"
   },
   "hero": {
-    "eyebrow": "Addis Ababa · since 2007",
+    "eyebrow": "Protect your property with cutting-edge technology",
     "brand": "iSense",
     "brandSub": "Technologies",
+    "titleBefore": "Ensuring",
+    "titleAccent": "safety",
+    "titleAfter": "one camera at a time.",
     "title": "Always watching. Never seen.",
     "subtitle": "IP security systems from the world’s leading brands — distributed, configured, and supported across Ethiopia.",
     "explore": "Explore cameras",
     "design": "Design your coverage",
-    "caption": "CAM 01 · MAIN GATE",
+    "caption": "CAM 01 · LIVE",
+    "leaders": "Leaders in security technology · Addis Ababa",
     "labels": {
       "vehicle": "Vehicle",
       "person": "Person",

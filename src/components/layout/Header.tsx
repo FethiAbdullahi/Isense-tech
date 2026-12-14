@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { ChevronDown, Menu, X } from "lucide-react";
-import { Link } from "@/i18n/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
+import { useTheme } from "@/components/theme/ThemeProvider";
 import { siteConfig } from "../../../config/site";
 import { cn } from "@/lib/utils";
 import { shellClassName } from "@/components/ui/Container";
@@ -29,11 +30,14 @@ export function Header() {
   const t = useTranslations("nav");
   const catalog = useTranslations("catalog");
   const a11y = useTranslations("a11y");
+  const pathname = usePathname();
+  const { theme } = useTheme();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [productsOpen, setProductsOpen] = useState(false);
   const [mobileBrandId, setMobileBrandId] = useState<string | null>(brands[0]?.id ?? null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const onDarkHero = pathname === "/" && !scrolled && !open && theme === "dark";
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -98,7 +102,10 @@ export function Header() {
               <Link
                 key={link.href}
                 href={link.href}
-                className="font-sans text-[13px] text-text-secondary transition-colors hover:text-accent"
+                className={cn(
+                  "font-sans text-[13px] transition-colors hover:text-accent",
+                  onDarkHero ? "text-white/70 hover:text-white" : "text-text-secondary",
+                )}
               >
                 {t(link.key)}
               </Link>
@@ -109,7 +116,12 @@ export function Header() {
         <div className="hidden items-center gap-3 lg:flex">
           <Link
             href="/where-to-buy"
-            className="rounded-full border border-foreground/85 bg-foreground px-4 py-2 font-sans text-[12px] font-semibold text-background transition hover:bg-accent hover:border-accent hover:text-on-accent"
+            className={cn(
+              "rounded-full px-4 py-2 font-sans text-[12px] font-semibold transition",
+              onDarkHero
+                ? "border border-white/80 bg-white text-[#070809] hover:bg-[#f5a83c] hover:border-[#f5a83c]"
+                : "border border-foreground/85 bg-foreground text-background hover:bg-accent hover:border-accent hover:text-on-accent",
+            )}
           >
             {t("whereToBuy")}
           </Link>
@@ -120,7 +132,12 @@ export function Header() {
         <button
           type="button"
           data-menu-toggle
-          className="relative z-50 inline-flex size-10 items-center justify-center rounded-sm border border-border text-text-secondary lg:hidden"
+          className={cn(
+            "relative z-50 inline-flex size-10 items-center justify-center rounded-sm border lg:hidden",
+            onDarkHero
+              ? "border-white/25 text-white"
+              : "border-border text-text-secondary",
+          )}
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
           aria-label={open ? a11y("closeMenu") : a11y("openMenu")}

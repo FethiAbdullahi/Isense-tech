@@ -1,261 +1,313 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type PointerEvent as ReactPointerEvent,
-} from "react";
+import { useEffect, useState } from "react";
+import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 import { useTranslations } from "next-intl";
+import { ArrowUpRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { useTheme } from "@/components/theme/ThemeProvider";
-import {
-  coverObjectPosition,
-  DetectionOverlay,
-} from "@/components/hero/DetectionOverlay";
-import { buttonClass } from "@/components/ui/Button";
-import { Container } from "@/components/ui/Container";
-import detections from "../../../content/hero-detections.json";
-import type { HeroDetections } from "@/lib/hero-vision";
+import { siteConfig } from "../../../config/site";
+import { cn } from "@/lib/utils";
 
-const data = detections as HeroDetections;
+const HERO_IMAGE = "/media/hero-dome-cinematic.jpg";
 
-/** Calibrated still-frame time used by DetectionOverlay. */
-const POSTER_TIME = 3;
-
-function useLiteMode(reduced: boolean) {
-  const [lite, setLite] = useState(false);
-  useEffect(() => {
-    const nav = navigator as Navigator & {
-      connection?: { saveData?: boolean };
-      deviceMemory?: number;
-    };
-    setLite(
-      Boolean(
-        nav.connection?.saveData ||
-          reduced ||
-          (typeof nav.deviceMemory === "number" && nav.deviceMemory <= 2),
-      ),
-    );
-  }, [reduced]);
-  return lite;
-}
-
-type CoverFrame = {
-  displayW: number;
-  displayH: number;
-  offsetX: number;
-  offsetY: number;
-};
-
-function useCoverFrame(
-  aspectW: number,
-  aspectH: number,
-  focusX: number,
-  focusY: number,
-) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [frame, setFrame] = useState<CoverFrame | null>(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const measure = () => {
-      const rect = el.getBoundingClientRect();
-      if (rect.width < 2 || rect.height < 2) return;
-      const layout = coverObjectPosition(
-        rect.width,
-        rect.height,
-        aspectW,
-        aspectH,
-        focusX,
-        focusY,
-      );
-      setFrame({
-        displayW: layout.displayW,
-        displayH: layout.displayH,
-        offsetX: layout.offsetX,
-        offsetY: layout.offsetY,
-      });
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [aspectW, aspectH, focusX, focusY]);
-
-  return { ref, frame };
-}
+const STATS = [
+  { value: "15+", key: "years" as const },
+  { value: "1150+", key: "projects" as const },
+  { value: "600+", key: "customers" as const },
+] as const;
 
 export function VisionHero() {
   const t = useTranslations("hero");
+  const stats = useTranslations("stats");
   const { theme } = useTheme();
-  const prefersReduced = useReducedMotion();
-  const reduced = Boolean(prefersReduced);
-  const lite = useLiteMode(reduced);
-
-  const [parallax, setParallax] = useState(0);
-  const [pointer, setPointer] = useState<{ x: number; y: number } | null>(null);
-
-  const isNight = theme === "dark";
-  const poster = isNight ? data.video.posterNight : data.video.posterDay;
-  const focusX = isNight ? 0.5 : 0.28;
-  const focusY = 1;
-  const aspectW = data.video.aspect.w;
-  const aspectH = data.video.aspect.h;
-
-  const { ref: stageRef, frame } = useCoverFrame(
-    aspectW,
-    aspectH,
-    focusX,
-    focusY,
-  );
+  const isDark = theme === "dark";
+  const reduced = Boolean(useReducedMotion());
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    if (lite || reduced) return;
-    const onScroll = () => setParallax(Math.min(36, window.scrollY * 0.1));
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [lite, reduced]);
-
-  const onPointerMove = useCallback(
-    (event: ReactPointerEvent<HTMLDivElement>) => {
-      if (lite || reduced) return;
-      const rect = event.currentTarget.getBoundingClientRect();
-      setPointer({ x: event.clientX - rect.left, y: event.clientY - rect.top });
-    },
-    [lite, reduced],
-  );
+    const id = window.requestAnimationFrame(() => setReady(true));
+    return () => window.cancelAnimationFrame(id);
+  }, []);
 
   return (
-    <section className="relative isolate min-h-[100svh] overflow-hidden bg-background">
-      <div
+    <section
+      className={cn(
+        "relative isolate min-h-[100svh] overflow-hidden transition-colors duration-500",
+        isDark ? "bg-[#070809] text-white" : "bg-[#eef1f4] text-[#121417]",
+      )}
+    >
+      <motion.div
+        aria-hidden
         className="absolute inset-0"
-        onPointerMove={onPointerMove}
-        onPointerLeave={() => setPointer(null)}
+        initial={reduced ? false : { scale: 1.08 }}
+        animate={{ scale: ready ? 1 : 1.08 }}
+        transition={{ duration: 2.4, ease: [0.22, 1, 0.36, 1] }}
       >
-        <div
-          ref={stageRef}
-          className="absolute inset-0 overflow-hidden will-change-transform"
-          style={{
-            transform:
-              reduced || lite ? undefined : `translate3d(0, ${parallax}px, 0)`,
+        <Image
+          src={HERO_IMAGE}
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className={cn(
+            "object-cover transition-[filter,object-position] duration-500",
+            "object-[70%_40%] sm:object-[76%_42%] lg:object-[82%_40%] xl:object-[88%_38%] 2xl:object-[90%_36%]",
+            isDark
+              ? "brightness-[0.92] contrast-[1.05]"
+              : "brightness-[1.12] contrast-[1.02] saturate-[0.92]",
+          )}
+        />
+      </motion.div>
+
+      <div
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute inset-0 transition-opacity duration-500",
+          isDark
+            ? "bg-[linear-gradient(180deg,rgba(5,6,8,0.5)_0%,rgba(5,6,8,0.28)_42%,rgba(5,6,8,0.82)_100%)] lg:bg-[linear-gradient(100deg,rgba(5,6,8,0.93)_0%,rgba(5,6,8,0.78)_24%,rgba(5,6,8,0.28)_52%,rgba(5,6,8,0.06)_100%)]"
+            : "bg-[linear-gradient(180deg,rgba(238,241,244,0.7)_0%,rgba(238,241,244,0.4)_42%,rgba(238,241,244,0.9)_100%)] lg:bg-[linear-gradient(100deg,rgba(238,241,244,0.97)_0%,rgba(238,241,244,0.88)_26%,rgba(238,241,244,0.28)_54%,rgba(238,241,244,0.05)_100%)]",
+        )}
+      />
+      <div
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute inset-x-0 bottom-0 h-[46%] lg:h-[34%]",
+          isDark
+            ? "bg-gradient-to-t from-[#070809] via-[#070809]/65 to-transparent"
+            : "bg-gradient-to-t from-[#eef1f4] via-[#eef1f4]/7 to-transparent",
+        )}
+      />
+      <div
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute inset-x-0 top-0 h-28",
+          isDark
+            ? "bg-gradient-to-b from-[#070809]/7 to-transparent"
+            : "bg-gradient-to-b from-[#eef1f4]/8 to-transparent",
+        )}
+      />
+
+      <div
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute inset-0 hidden [background-size:72px_72px] [mask-image:radial-gradient(ellipse_at_18%_50%,black,transparent_62%)] lg:block",
+          isDark
+            ? "opacity-[0.07] [background-image:linear-gradient(rgba(255,255,255,0.45)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.45)_1px,transparent_1px)]"
+            : "opacity-[0.11] [background-image:linear-gradient(rgba(18,20,23,0.28)_1px,transparent_1px),linear-gradient(90deg,rgba(18,20,23,0.28)_1px,transparent_1px)]",
+        )}
+      />
+
+      {!reduced ? (
+        <motion.div
+          aria-hidden
+          className={cn(
+            "pointer-events-none absolute inset-y-0 hidden w-[12%] lg:block",
+            isDark
+              ? "bg-[linear-gradient(90deg,transparent,rgba(245,168,60,0.08),transparent)]"
+              : "bg-[linear-gradient(90deg,transparent,rgba(196,120,24,0.12),transparent)]",
+          )}
+          initial={{ left: "-10%" }}
+          animate={{ left: ["-10%", "110%"] }}
+          transition={{
+            duration: 7.5,
+            repeat: Infinity,
+            ease: "linear",
+            delay: 1.2,
           }}
-        >
-          {frame ? (
-            <div
-              className="absolute"
-              style={{
-                width: frame.displayW,
-                height: frame.displayH,
-                left: frame.offsetX,
-                top: frame.offsetY,
-              }}
+        />
+      ) : null}
+
+      {/* Edge HUD marks */}
+      <div
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute start-3 top-[4.75rem] size-7 border-s border-t sm:start-4 sm:size-8 lg:start-5 lg:top-24 lg:size-9 xl:start-6",
+          isDark ? "border-white/25" : "border-[#121417]/20",
+        )}
+      />
+      <div
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute end-3 top-[4.75rem] size-7 border-e border-t sm:end-4 sm:size-8 lg:end-5 lg:top-24 lg:size-9 xl:end-6",
+          isDark ? "border-white/20" : "border-[#121417]/15",
+        )}
+      />
+      <div
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute start-3 bottom-20 size-7 border-s border-b sm:start-4 sm:size-8 lg:start-5 lg:bottom-8 lg:size-9 xl:start-6",
+          isDark ? "border-white/20" : "border-[#121417]/15",
+        )}
+      />
+      <div
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute end-3 bottom-20 size-7 border-e border-b sm:end-4 sm:size-8 lg:end-5 lg:bottom-8 lg:size-9 xl:end-6",
+          isDark ? "border-white/15" : "border-[#121417]/12",
+        )}
+      />
+
+      {/* Full-bleed content: hug left + right edges, no center max-width cage */}
+      <div className="relative z-10 flex min-h-[100svh] w-full flex-col justify-end px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-[5.25rem] sm:px-5 sm:pb-8 md:px-6 lg:justify-center lg:px-8 lg:pb-10 lg:pt-24 xl:px-10 2xl:px-12">
+        <div className="flex w-full flex-col gap-8 lg:flex-row lg:items-center lg:justify-between lg:gap-10 xl:gap-16">
+          {/* Left edge copy */}
+          <div className="w-full max-w-[min(100%,34rem)] xl:max-w-[40rem] 2xl:max-w-[44rem]">
+            <motion.p
+              className="font-mono text-[10px] tracking-[0.18em] text-accent uppercase sm:text-[11px] sm:tracking-[0.2em]"
+              initial={reduced ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.3 }}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={poster}
-                alt=""
-                className={
-                  isNight
-                    ? "absolute inset-0 h-full w-full max-w-none object-fill brightness-[1.65] contrast-[1.12] saturate-[1.08]"
-                    : "absolute inset-0 h-full w-full max-w-none object-fill"
-                }
-                draggable={false}
-              />
-              <DetectionOverlay
-                data={data}
-                time={POSTER_TIME}
-                theme={isNight ? "dark" : "light"}
-              />
-              {isNight ? (
-                <div
-                  aria-hidden
-                  className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_50%_45%_at_30%_70%,rgba(240,160,48,0.12),transparent_65%),radial-gradient(ellipse_40%_48%_at_72%_58%,rgba(94,200,216,0.14),transparent_65%)]"
-                />
-              ) : null}
-            </div>
-          ) : null}
-        </div>
+              {t("eyebrow")}
+            </motion.p>
 
-        {/* Graphite edge wash — keeps subjects visible */}
-        <div className="pointer-events-none absolute inset-y-0 start-0 w-[min(36%,14rem)] bg-gradient-to-r from-background/80 via-background/25 to-transparent" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-background/70 to-transparent" />
+            <motion.p
+              className={cn(
+                "mt-3 font-display font-semibold tracking-[-0.04em] sm:mt-4",
+                "text-[clamp(2.4rem,10vw,3.5rem)] leading-[0.88] sm:text-[clamp(2.85rem,7vw,4.25rem)] lg:text-[clamp(3.75rem,5.5vw,5.75rem)] xl:text-[clamp(4.5rem,5vw,6.75rem)]",
+                isDark ? "text-white" : "text-[#121417]",
+              )}
+              initial={reduced ? false : { opacity: 0, y: 22 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.85, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {t("brand")}
+              <span
+                className={cn(
+                  "mt-1.5 block font-mono text-[0.2em] font-medium tracking-[0.28em] uppercase sm:mt-2",
+                  isDark ? "text-white/55" : "text-[#121417]/50",
+                )}
+              >
+                {t("brandSub")}
+              </span>
+            </motion.p>
 
-        {/* Shutter blades — open on load instead of scan-line tropes */}
-        {!reduced ? (
-          <>
+            <motion.h1
+              className={cn(
+                "mt-4 max-w-[19rem] font-display leading-[1.08] tracking-tight sm:mt-5 sm:max-w-md lg:max-w-lg",
+                "text-[clamp(1.2rem,4.4vw,1.55rem)] sm:text-[clamp(1.35rem,2.8vw,1.85rem)] lg:text-[clamp(1.6rem,2.2vw,2.45rem)]",
+                isDark ? "text-white" : "text-[#121417]",
+              )}
+              initial={reduced ? false : { opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.75, delay: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {t("titleBefore")}{" "}
+              <em
+                className={cn(
+                  "font-semibold italic",
+                  isDark ? "text-white" : "text-[#121417]",
+                )}
+              >
+                {t("titleAccent")}
+              </em>{" "}
+              {t("titleAfter")}
+            </motion.h1>
+
+            <motion.p
+              className={cn(
+                "mt-3 max-w-[22rem] text-[0.9375rem] leading-relaxed sm:mt-4 sm:max-w-md sm:text-base lg:text-lg",
+                isDark ? "text-white/68" : "text-[#121417]/65",
+              )}
+              initial={reduced ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, delay: 0.68 }}
+            >
+              {t("subtitle")}
+            </motion.p>
+
             <motion.div
-              aria-hidden
-              className="pointer-events-none absolute inset-x-0 top-0 z-20 h-1/2 origin-top bg-background"
-              initial={{ scaleY: 1 }}
-              animate={{ scaleY: 0 }}
-              transition={{ duration: 1.05, ease: [0.76, 0, 0.24, 1], delay: 0.12 }}
-            />
+              className="mt-5 flex w-full flex-col gap-2.5 min-[420px]:flex-row min-[420px]:flex-wrap sm:mt-7 sm:gap-3"
+              initial={reduced ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.8 }}
+            >
+              <Link
+                href="/products"
+                className={cn(
+                  "group inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold tracking-tight transition min-[420px]:w-auto sm:px-6 sm:py-3.5",
+                  isDark
+                    ? "bg-white text-[#070809] hover:bg-[#f5a83c]"
+                    : "bg-[#121417] text-white hover:bg-accent hover:text-on-accent",
+                )}
+              >
+                {t("explore")}
+                <ArrowUpRight className="size-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </Link>
+              <Link
+                href="/coverage"
+                className={cn(
+                  "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border px-5 py-3 text-sm font-semibold tracking-tight backdrop-blur-sm transition min-[420px]:w-auto sm:px-6 sm:py-3.5",
+                  isDark
+                    ? "border-white/25 bg-white/5 text-white hover:border-white/50 hover:bg-white/10"
+                    : "border-[#121417]/20 bg-white/55 text-[#121417] hover:border-[#121417]/40 hover:bg-white/80",
+                )}
+              >
+                {t("design")}
+              </Link>
+            </motion.div>
+          </div>
+
+          {/* Right edge stats + live chip */}
+          <div className="flex w-full flex-col gap-4 sm:gap-5 lg:w-[min(100%,22rem)] lg:shrink-0 lg:items-end xl:w-[24rem]">
             <motion.div
-              aria-hidden
-              className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-1/2 origin-bottom bg-background"
-              initial={{ scaleY: 1 }}
-              animate={{ scaleY: 0 }}
-              transition={{ duration: 1.05, ease: [0.76, 0, 0.24, 1], delay: 0.12 }}
-            />
-          </>
-        ) : null}
+              className={cn(
+                "grid w-full grid-cols-3 gap-3 border-t pt-5 sm:gap-4 sm:pt-6 lg:gap-5",
+                isDark ? "border-white/15" : "border-[#121417]/12",
+              )}
+              initial={reduced ? false : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.9 }}
+            >
+              {STATS.map((item) => (
+                <div key={item.key} className="min-w-0 lg:text-end">
+                  <p
+                    className={cn(
+                      "font-display leading-none tracking-tight",
+                      "text-[clamp(1.35rem,5vw,1.8rem)] sm:text-[clamp(1.5rem,2.5vw,2rem)] lg:text-[clamp(1.75rem,1.8vw,2.35rem)]",
+                      isDark ? "text-white" : "text-[#121417]",
+                    )}
+                  >
+                    {item.value}
+                  </p>
+                  <p
+                    className={cn(
+                      "mt-1.5 font-mono text-[9px] leading-snug tracking-[0.1em] uppercase sm:text-[10px] sm:tracking-[0.12em]",
+                      isDark ? "text-white/50" : "text-[#121417]/45",
+                    )}
+                  >
+                    {stats(item.key)}
+                  </p>
+                </div>
+              ))}
+            </motion.div>
 
-        {pointer && !lite && !reduced ? (
-          <div
-            className="pointer-events-none absolute size-24 -translate-x-1/2 -translate-y-1/2 border border-signal/50"
-            style={{ left: pointer.x, top: pointer.y }}
-          />
-        ) : null}
-
-        <div className="absolute bottom-6 start-5 z-20 flex items-center gap-2 md:start-8">
-          <span className="relative flex size-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-danger opacity-50" />
-            <span className="relative inline-flex size-2 rounded-full bg-danger" />
-          </span>
-          <p className="border border-border bg-panel/90 px-3 py-1 font-mono text-[10px] font-medium tracking-[0.16em] text-text-secondary uppercase">
-            {t("caption")}
-          </p>
+            <motion.div
+              className="flex items-center gap-2 self-start lg:self-end"
+              initial={reduced ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 1.05 }}
+            >
+              <span className="relative flex size-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-50" />
+                <span className="relative inline-flex size-2 rounded-full bg-accent" />
+              </span>
+              <p
+                className={cn(
+                  "border px-2.5 py-1.5 font-mono text-[9px] tracking-[0.14em] uppercase backdrop-blur-md sm:px-3 sm:text-[10px] sm:tracking-[0.16em]",
+                  isDark
+                    ? "border-white/15 bg-black/45 text-white/70"
+                    : "border-[#121417]/12 bg-white/70 text-[#121417]/70",
+                )}
+              >
+                {t("caption")} · {siteConfig.founded}
+              </p>
+            </motion.div>
+          </div>
         </div>
       </div>
-
-      <Container className="relative z-30 flex min-h-[100svh] flex-col justify-end pb-24 pt-28 md:justify-center md:pb-28 md:pt-24">
-        <motion.div
-          className="clip-angle relative z-10 max-w-lg border border-border bg-panel/95 p-6 shadow-[var(--shadow)] panel-shear md:max-w-md md:p-7"
-          initial={reduced ? false : { opacity: 0, y: 28, skewX: -3 }}
-          animate={{ opacity: 1, y: 0, skewX: 0 }}
-          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.45 }}
-        >
-          <div className="mb-4 h-px w-12 bg-accent" />
-          <p className="font-mono text-[11px] font-medium tracking-[0.18em] text-accent uppercase">
-            {t("eyebrow")}
-          </p>
-          <p className="mt-3 font-display text-[clamp(2.1rem,4.6vw,3.4rem)] leading-[0.92] font-semibold tracking-tight text-foreground">
-            {t("brand")}
-            <span className="mt-1.5 block font-mono text-[0.28em] font-medium tracking-[0.28em] text-text-secondary uppercase">
-              {t("brandSub")}
-            </span>
-          </p>
-          <h1 className="mt-3 max-w-md font-display text-[1.25rem] leading-[1.2] tracking-tight text-foreground md:text-[1.45rem]">
-            {t("title")}
-          </h1>
-          <p className="mt-2 max-w-sm text-sm leading-snug text-text-secondary md:line-clamp-2">
-            {t("subtitle")}
-          </p>
-          <div className="mt-5 flex flex-wrap gap-2.5">
-            <Link href="/products" className={buttonClass("primary")}>
-              {t("explore")}
-            </Link>
-            <Link href="/coverage" className={buttonClass("secondary")}>
-              {t("design")}
-            </Link>
-          </div>
-        </motion.div>
-      </Container>
     </section>
   );
 }

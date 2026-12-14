@@ -34,14 +34,18 @@
     "becomePartner": "አጋር ይሁኑ"
   },
   "hero": {
-    "eyebrow": "አዲስ አበባ · ከ2007 ጀምሮ",
+    "eyebrow": "ንብረትዎን በዘመናዊ ቴክኖሎጂ ይጠብቁ",
     "brand": "iSense",
     "brandSub": "Technologies",
+    "titleBefore": "በእያንዳንዱ ካሜራ",
+    "titleAccent": "ደህንነት",
+    "titleAfter": "እንረጋገጣለን።",
     "title": "ሁልጊዜ ይመለከታል። በጭራሽ አይታይም።",
     "subtitle": "ከዓለም መሪ ብራንዶች የአይፒ ደህንነት ስርዓቶች — በኢትዮጵያ ስርጭት፣ ውቅር እና ድጋፍ።",
     "explore": "ካሜራዎችን ያስሱ",
     "design": "ሽፋንዎን ይንደፉ",
-    "caption": "CAM 01 · ዋና በር",
+    "caption": "CAM 01 · ቀጥታ",
+    "leaders": "በደህንነት ቴክኖሎጂ መሪዎች · አዲስ አበባ",
     "labels": {
       "vehicle": "ተሽከርካሪ",
       "person": "ሰው",

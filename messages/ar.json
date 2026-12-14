@@ -34,14 +34,18 @@
     "becomePartner": "كن شريكاً"
   },
   "hero": {
-    "eyebrow": "أديس أبابا · منذ 2007",
+    "eyebrow": "احمِ ممتلكاتك بتقنيات متقدمة",
     "brand": "iSense",
     "brandSub": "Technologies",
+    "titleBefore": "نضمن",
+    "titleAccent": "الأمان",
+    "titleAfter": "كاميرا بعد كاميرا.",
     "title": "يراقب دائماً. لا يُرى أبداً.",
     "subtitle": "أنظمة أمن IP من أبرز العلامات العالمية — توزيع وتهيئة ودعم في إثيوبيا.",
     "explore": "استكشف الكاميرات",
     "design": "صمّم تغطيتك",
-    "caption": "CAM 01 · البوابة الرئيسية",
+    "caption": "CAM 01 · مباشر",
+    "leaders": "روّاد تكنولوجيا الأمن · أديس أبابا",
     "labels": {
       "vehicle": "مركبة",
       "person": "شخص",
